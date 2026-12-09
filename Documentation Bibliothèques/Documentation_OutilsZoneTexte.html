@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Documentation_OutilsZoneTexte</title>
+
+<style>
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+    margin: 2rem;
+    color: #222;
+    background: white;
+}
+
+h1,h2,h3,h4,h5,h6 {
+    color:#1a1a1a;
+    margin-top:1.6rem;
+}
+
+p {
+    margin:0.8rem 0;
+}
+
+ul {
+    margin-left:1.5rem;
+}
+
+table {
+    border-collapse:collapse;
+    width:100%;
+    margin:1rem 0;
+}
+
+th, td {
+    border:1px solid #999;
+    padding:0.6rem 0.8rem;
+    text-align:left;
+}
+
+th {
+    background:#eeeeee;
+}
+
+code {
+    font-family: Consolas, monospace;
+    background:#f5f5f5;
+    padding:0.15rem 0.3rem;
+    border-radius:3px;
+}
+
+pre {
+    background:#f5f5f5;
+    padding:1rem;
+    border:1px solid #ddd;
+    overflow-x:auto;
+}
+
+hr {
+    border:none;
+    border-top:1px solid #ddd;
+    margin:1.5rem 0;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+<h1 id="bibliothque-zonetexte---documentation">Bibliothèque ZoneTexte - Documentation <!-- omit in toc --></h1>
+<p>Cette bibliothèque permet de créer, dessiner et mettre à jour des zones de texte en utilisant SDL3 et SDL3_ttf.</p>
+<hr>
+<h2 id="table-des-matires">Table des matières <!-- omit in toc --></h2>
+<ul>
+<li><a href="#types">Types</a></li>
+<li><a href="#type_zonetexte"><code>type_ZoneTexte</code></a></li>
+<li><a href="#fonctions">Fonctions</a></li>
+<li><a href="#sp_creation_zone_texte"><code>SP_Creation_Zone_Texte</code></a></li>
+<li><a href="#sp_dessiner_zone_texte"><code>SP_Dessiner_Zone_Texte</code></a></li>
+</ul>
+<hr>
+<h2 id="types">Types</h2>
+<h3 id="type_zonetexte"><code>type_ZoneTexte</code></h3>
+<p>Structure représentant une zone de texte.</p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>font</code></td>
+<td><code>TTF_Font*</code></td>
+<td>Police de caractères utilisée pour le texte.</td>
+</tr>
+<tr>
+<td><code>textSurface</code></td>
+<td><code>SDL_Surface*</code></td>
+<td>Surface contenant le texte rendu.</td>
+</tr>
+<tr>
+<td><code>textTexture</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Texture contenant le texte rendu.</td>
+</tr>
+<tr>
+<td><code>taillePolice</code></td>
+<td><code>float</code></td>
+<td>Taille de la police.</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td><code>float</code></td>
+<td>Coordonnée X coin haut gauche de la zone de texte</td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><code>float</code></td>
+<td>Coordonnée Y coin haut gauche de la zone de texte</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="fonctions">Fonctions</h2>
+<hr>
+<h3 id="sp_creation_zone_texte"><code>SP_Creation_Zone_Texte</code></h3>
+<p><strong>Objectif</strong> : Initialiser une zone de texte avec une police, une taille et une position données [x,y] pour le coin HAUT-GAUCHE.</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>
+void SP_Creation_Zone_Texte(type_ZoneTexte* zoneTexte, char* nomPolice, float taillePolice, float x, float y);
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>zoneTexte</code></td>
+<td><code>type_ZoneTexte*</code></td>
+<td>Zone de texte à positionner</td>
+</tr>
+<tr>
+<td><code>nomPolice</code></td>
+<td><code>char**</code></td>
+<td>Nom de la police utilisé</td>
+</tr>
+<tr>
+<td><code>taillePolice</code></td>
+<td><code>float</code></td>
+<td>Taille de la police.</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td><code>float</code></td>
+<td>Position X de la zone de texte.</td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><code>float</code></td>
+<td>Position Y de la zone de texte.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_dessiner_zone_texte"><code>SP_Dessiner_Zone_Texte</code></h3>
+<p><strong>Objectif</strong> : Dessiner une zone de texte préalablement créée avec ``<code>SP_Creation_Zone_Text(..)</code>``. Le texte est placé à la position spécifiée lors de la création</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>void SP_Dessiner_Zone_Texte (type_ZoneTexte zoneTexte , char* text , SDL_Color textColor );
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>zoneTexte</code></td>
+<td><code>type_ZoneTexte*</code></td>
+<td>Zone de texte à positionner</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td><code>char *</code></td>
+<td>chaine de caractère contenant le texte à afficher</td>
+</tr>
+<tr>
+<td><code>textColor</code></td>
+<td><code>SDL_Color</code></td>
+<td>Couleur du texte</td>
+</tr>
+</tbody>
+</table>
+
+</body>
+
+</html>

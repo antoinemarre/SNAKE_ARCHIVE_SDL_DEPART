@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Documentation_OutilsBoutons</title>
+
+<style>
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+    margin: 2rem;
+    color: #222;
+    background: white;
+}
+
+h1,h2,h3,h4,h5,h6 {
+    color:#1a1a1a;
+    margin-top:1.6rem;
+}
+
+p {
+    margin:0.8rem 0;
+}
+
+ul {
+    margin-left:1.5rem;
+}
+
+table {
+    border-collapse:collapse;
+    width:100%;
+    margin:1rem 0;
+}
+
+th, td {
+    border:1px solid #999;
+    padding:0.6rem 0.8rem;
+    text-align:left;
+}
+
+th {
+    background:#eeeeee;
+}
+
+code {
+    font-family: Consolas, monospace;
+    background:#f5f5f5;
+    padding:0.15rem 0.3rem;
+    border-radius:3px;
+}
+
+pre {
+    background:#f5f5f5;
+    padding:1rem;
+    border:1px solid #ddd;
+    overflow-x:auto;
+}
+
+hr {
+    border:none;
+    border-top:1px solid #ddd;
+    margin:1.5rem 0;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+<h1 id="bibliothque-outils-bouton---outilsboutonsh">Bibliothèque Outils Bouton - [OutilsBoutons.h] <!-- omit in toc --></h1>
+<p>Cette bibliothèque permet de créer, dessiner et surveiller des boutons utilisables en SDL3.</p>
+<h2 id="table-des-matires">Table des matières <!-- omit in toc --></h2>
+<ul>
+<li><a href="#types">Types</a></li>
+<li><a href="#type_bouton"><code>type_bouton</code></a></li>
+<li><a href="#fonctions">Fonctions</a></li>
+<li><a href="#sp_creation_bouton"><code>SP_Creation_Bouton</code></a></li>
+<li><a href="#sp_dessiner_bouton"><code>SP_Dessiner_Bouton</code></a></li>
+<li><a href="#sp_surveillance_bouton"><code>SP_Surveillance_Bouton</code></a></li>
+</ul>
+<h2 id="types">Types </h2>
+<h3 id="type_bouton"><code>type_bouton</code></h3>
+<p>Structure contenant les paramètrer d'un bouton graphique pour des actions souris</p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>rect</code></td>
+<td><code>SDL_FRect</code></td>
+<td>Rectangle contenant le bouton</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td><code>char*</code></td>
+<td>Texte associé au bouton</td>
+</tr>
+<tr>
+<td><code>textColor</code></td>
+<td><code>SDL_Color</code></td>
+<td>Couleur du texte associé au bouton</td>
+</tr>
+<tr>
+<td><code>backGroundColor</code></td>
+<td><code>float</code></td>
+<td>Couleur de fond associée au bouton</td>
+</tr>
+<tr>
+<td><code>textSurface</code></td>
+<td><code>SDL_Surface*</code></td>
+<td>Surface nécessaire au placement du texte</td>
+</tr>
+<tr>
+<td><code>textTexture</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Texture nécessaire au placement du texte</td>
+</tr>
+<tr>
+<td><code>textRect</code></td>
+<td><code>SDL_FRect</code></td>
+<td>Rectangle contenant le texte du bouton</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fonctions">Fonctions</h2>
+<h3 id="sp_creation_bouton"><code>SP_Creation_Bouton</code></h3>
+<p><strong>Objectif</strong> : Création d'un bouton d'action pour souris.</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>void SP_Creation_Bouton (type_Bouton *button, char* nomPolice,float taillePolice,float x,float y,float w,float h,char* text,SDL_Color textColor,SDL_Color backGroundColor)</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>button</code></td>
+<td><code>type_Bouton *</code></td>
+<td>Adresse du Bouton a créer</td>
+</tr>
+<tr>
+<td><code>nomPolice</code></td>
+<td><code>char*</code></td>
+<td>Chaine de caractère contenant le nom de la police</td>
+</tr>
+<tr>
+<td><code>taillePolice</code></td>
+<td><code>float</code></td>
+<td>Taille de la police.</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td><code>float</code></td>
+<td>Coordonnée X du coin haut gauche</td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><code>float</code></td>
+<td>Coordonnée Y du coin haut gauche</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td><code>float</code></td>
+<td>Largeur du bouton</td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td><code>float</code></td>
+<td>Hauteur du bouton</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td><code>char*</code></td>
+<td>Chaine de caractère contenue dans le bouton</td>
+</tr>
+<tr>
+<td><code>textColor</code></td>
+<td><code>SDL_COLOR</code></td>
+<td>Couleur du texte</td>
+</tr>
+<tr>
+<td><code>backGroundColor</code></td>
+<td><code>SDL_Color</code></td>
+<td>Couleur de fond du bouton</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_dessiner_bouton"><code>SP_Dessiner_Bouton</code></h3>
+<p><strong>Objectif</strong> : Dessine un bouton dans le renderer</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>void SP_Dessiner_Bouton(type_Bouton button) ; </code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>button</code></td>
+<td><code>type_Bouton</code></td>
+<td>bouton à dessiner dans le renderer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_surveillance_bouton"><code>SP_Surveillance_Bouton</code></h3>
+<p><strong>Objectif</strong> : Détermine quel bouton a été cliqué par l'utilisateur dans une liste de bouton disponible sur le renderer actuel Les boutons sont dans une liste [0..nbbouton-1]</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>int SP_Surveillance_Bouton(SDL_Event* e,type_Bouton* boutonToCheck,int nbBouton);</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>nbBouton</code></td>
+<td><code>int</code></td>
+<td>nombre de bouton dans la liste de boutons à surveiller</td>
+</tr>
+<tr>
+<td><code>boutonToCheck</code></td>
+<td><code>type_Bouton*</code></td>
+<td>Pointeur sur la liste des boutons à surveiller</td>
+</tr>
+<tr>
+<td><code>e</code></td>
+<td><code>SDL_Event</code></td>
+<td>Evènement contenant les informations sur les actions réalisées par la souris et la position du pointeur</td>
+</tr>
+</tbody>
+</table>
+
+</body>
+
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Documentation_OutilsDessin</title>
+
+<style>
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+    margin: 2rem;
+    color: #222;
+    background: white;
+}
+
+h1,h2,h3,h4,h5,h6 {
+    color:#1a1a1a;
+    margin-top:1.6rem;
+}
+
+p {
+    margin:0.8rem 0;
+}
+
+ul {
+    margin-left:1.5rem;
+}
+
+table {
+    border-collapse:collapse;
+    width:100%;
+    margin:1rem 0;
+}
+
+th, td {
+    border:1px solid #999;
+    padding:0.6rem 0.8rem;
+    text-align:left;
+}
+
+th {
+    background:#eeeeee;
+}
+
+code {
+    font-family: Consolas, monospace;
+    background:#f5f5f5;
+    padding:0.15rem 0.3rem;
+    border-radius:3px;
+}
+
+pre {
+    background:#f5f5f5;
+    padding:1rem;
+    border:1px solid #ddd;
+    overflow-x:auto;
+}
+
+hr {
+    border:none;
+    border-top:1px solid #ddd;
+    margin:1.5rem 0;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+<h1 id="bibliothque-de-dessin-outilsdessinh">Bibliothèque de Dessin [OutilsDessin.h] <!-- omit in toc --></h1>
+<p>Cette bibliothèque fournit des fonctions pour manipuler des textures :</p>
+<ul>
+<li>créer des textures à partir d'une image ou d'une figure géométrique</li>
+<li>dessiner ces textures dans le rendu graphique</li>
+<li>d'autres fonctionnalités graphiques utiles</li>
+</ul>
+<h2 id="table-des-matires">Table des Matières <!-- omit in toc --></h2>
+<ul>
+<li><a href="#sp_creation_texture_rectangle"><code>SP_Creation_Texture_Rectangle</code></a></li>
+<li><a href="#sp_creation_cercle_dans_texture_carre"><code>SP_Creation_Cercle_Dans_Texture_Carre</code></a></li>
+<li><a href="#sp_creation_texture_depuis_image"><code>SP_Creation_Texture_Depuis_Image</code></a></li>
+<li><a href="#sp_dessiner_texture"><code>SP_Dessiner_Texture</code></a></li>
+<li><a href="#sp_copier_texture_dans_texture"><code>SP_Copier_Texture_Dans_Texture</code></a></li>
+<li><a href="#sp_test_couleur_egal"><code>SP_Test_Couleur_Egal</code></a></li>
+<li><a href="#sp_nettoyer_ecran"><code>SP_Nettoyer_Ecran</code></a></li>
+<li><a href="#sp_nettoyer_texture"><code>SP_Nettoyer_Texture</code></a></li>
+</ul>
+<h2 id="fonctions">Fonctions <!-- omit in toc --></h2>
+<h3 id="sp_creation_texture_rectangle"><code>SP_Creation_Texture_Rectangle</code></h3>
+<p><strong>Objectif :</strong> Créer et renvoie une texture rectangle avec une taille spécifiée <code>[largeur_texture,hauteur_texture]</code> et une couleur de fond <code>[couleur_fond]</code>.</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>SDL_Texture* SP_Creation_Texture( float largeur_texture, float hauteur_texture, SDL_Color couleur_fond)
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>largeur_texture</code></td>
+<td><code>float</code></td>
+<td>Largeur de la texture</td>
+</tr>
+<tr>
+<td><code>hauteur_texture</code></td>
+<td><code>float</code></td>
+<td>Hauteur de la texture</td>
+</tr>
+<tr>
+<td><code>couleur_fond</code></td>
+<td><code>float</code></td>
+<td>Couleur de fond de la texture</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead><tr>
+<th>Retour</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Pointeur sur une texture</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Pointeur vers la texture créée, ou <code>NULL</code> en cas d'erreur</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_creation_cercle_dans_texture_carre"><code>SP_Creation_Cercle_Dans_Texture_Carre</code></h3>
+<p><strong>Objectif :</strong> Création d'un cercle plein de couleur <code>[couleur]</code> et de rayon <code>[radius]</code> dans une texture carrée de taille <code>[tailleCarre]</code>. Le centre du cercle est placé au centre de la texture carrée. Ne dessine pas le cercle.</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>SDL_Texture* SP_Creation_Cercle_Dans_Texture_Carre(float radius, int tailleCarre , SDL_Color couleur);
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>radius</code></td>
+<td><code>float</code></td>
+<td>Rayon du cercle</td>
+</tr>
+<tr>
+<td><code>tailleCarre</code></td>
+<td><code>float</code></td>
+<td>Taille de la texture carrée</td>
+</tr>
+<tr>
+<td><code>couleur</code></td>
+<td><code>SDL_Color</code></td>
+<td>Couleur choisie pour le remplissage du cercle</td>
+</tr>
+</tbody>
+</table>
+<p>***</p>
+<table>
+<thead><tr>
+<th>Retour</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Pointeur sur une texture</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Pointeur vers la texture créée, ou <code>NULL</code> en cas d'erreur</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_creation_texture_depuis_image"><code>SP_Creation_Texture_Depuis_Image</code></h3>
+<p><strong>Objectif :</strong></p>
+<p>Créé et Renvoie une texture de taille <code>[largeur_texture,hauteur_texture]</code> contenant une image PNG spécifiée.</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>SDL_Texture* SP_Creation_Texture_Depuis_Image (char* nom_fichier_image, int largeur_texture,int hauteur_texture) ;
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>nom_fichier_image</code></td>
+<td><code>char *</code></td>
+<td>Nom du fichier Source de l'image</td>
+</tr>
+<tr>
+<td><code>largeur_texture</code></td>
+<td><code>float</code></td>
+<td>Largeur de la texture</td>
+</tr>
+<tr>
+<td><code>hauteur_texture</code></td>
+<td><code>float</code></td>
+<td>Hauteur de la texture</td>
+</tr>
+</tbody>
+</table>
+<p>***</p>
+<table>
+<thead><tr>
+<th>Retour</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Pointeur sur une texture</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Pointeur vers la texture créée, ou <code>NULL</code> en cas d'erreur</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_dessiner_texture"><code>SP_Dessiner_Texture</code></h3>
+<p><strong>Objectif :</strong> Dessine une texture dans le renderer à une position <code>[x,y]</code> spécifiée (coin HAUT-GAUCHE) et avec une taille spécifiée <code>[largeur_texture,hauteur_texture]</code>.</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>void SP_Dessiner_Texture(SDL_Texture* texture, float x, float y, float largeur_texture, float hauteur_texture);
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>texture</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Texture à dessiner</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td><code>float*</code></td>
+<td>Coordonnée x de la position du coin HAUT-GAUCHE du rectangle dans lequel la texture est incluse</td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><code>float</code></td>
+</tr>
+<tr>
+<td><code>largeur_texture</code></td>
+<td><code>float</code></td>
+<td>Largeur de la texture</td>
+</tr>
+<tr>
+<td><code>hauteur_texture</code></td>
+<td><code>float</code></td>
+<td>Hauteur de la texture</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_copier_texture_dans_texture"><code>SP_Copier_Texture_Dans_Texture</code></h3>
+<p><strong>Objectif :</strong> Permet de copier une texture source <code>[texture_source]</code> dans une texture cible <code>[texture_cible]</code></p>
+<p><strong>Prototype :</strong></p>
+<pre><code>void SP_Copier_Texture_Dans_Texture ( float x , float y , SDL_Texture* texture_cible , SDL_Texture* texture_source );
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>x</code></td>
+<td><code>float</code></td>
+<td>Coordonnée x du coin HAUT-GAUCHE ou l'on souhaite copier la source dans la cible</td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><code>float</code></td>
+<td>Coordonnée y du coin HAUT-GAUCHE ou l'on souhaite copier la source dans la cible</td>
+</tr>
+<tr>
+<td><code>texture_cible</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Texture cible pour la copie</td>
+</tr>
+<tr>
+<td><code>texture_source</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Texture source pour la copie</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_test_couleur_egal"><code>SP_Test_Couleur_Egal</code></h3>
+<p><strong>Objectif :</strong> Permet de comparer 2 SDL_Color entre elles. Renvoi 0 si les couleur sont différentes et 1 si elles sont identiques.</p>
+<p><strong>Prototype :</strong></p>
+<pre><code>int SP_Test_Couleur_Egal(SDL_Color c1, SDL_Color c2) ; 
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>largeur_texture</code></td>
+<td><code>SDL_Color</code></td>
+<td>Couleur 1</td>
+</tr>
+<tr>
+<td><code>hauteur_texture</code></td>
+<td><code>SDL_Color</code></td>
+<td>Couleur 2</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead><tr>
+<th>Retour</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Résultat comparaison</code></td>
+<td><code>int</code></td>
+<td>0 si les couleur sont différentes et 1 si elles sont identiques.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_nettoyer_ecran"><code>SP_Nettoyer_Ecran</code></h3>
+<p><strong>Objectif :</strong> Vide complètement le renderer en appliquant une couleur de fond choisie <code>[couleur]</code></p>
+<p><strong>Prototype :</strong></p>
+<pre><code>void SP_Nettoyer_Ecran (SDL_Color couleur);
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>couleur</code></td>
+<td><code>SDL_Color</code></td>
+<td>Couleur choisie pour le fond</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sp_nettoyer_texture"><code>SP_Nettoyer_Texture</code></h3>
+<p><strong>Objectif :</strong> Vide complètement une texture en appliquant une couleur de fond choisie <code>[couleur]</code></p>
+<p><strong>Prototype :</strong></p>
+<pre><code>void SP_Nettoyer_Texture (SDL_Texture* texture , SDL_Color couleur);
+</code></pre>
+<p><strong>Arguments :</strong></p>
+<table>
+<thead><tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>texture</code></td>
+<td><code>SDL_Texture*</code></td>
+<td>Texture à effacer</td>
+</tr>
+<tr>
+<td><code>couleur</code></td>
+<td><code>SDL_Color</code></td>
+<td>Couleur choisie pour le fond de la texture</td>
+</tr>
+</tbody>
+</table>
+
+</body>
+
+</html>

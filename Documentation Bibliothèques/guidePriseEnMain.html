@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>guidePriseEnMain</title>
+
+<style>
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+    margin: 2rem;
+    color: #222;
+    background: white;
+}
+
+h1,h2,h3,h4,h5,h6 {
+    color:#1a1a1a;
+    margin-top:1.6rem;
+}
+
+p {
+    margin:0.8rem 0;
+}
+
+ul {
+    margin-left:1.5rem;
+}
+
+table {
+    border-collapse:collapse;
+    width:100%;
+    margin:1rem 0;
+}
+
+th, td {
+    border:1px solid #999;
+    padding:0.6rem 0.8rem;
+    text-align:left;
+}
+
+th {
+    background:#eeeeee;
+}
+
+code {
+    font-family: Consolas, monospace;
+    background:#f5f5f5;
+    padding:0.15rem 0.3rem;
+    border-radius:3px;
+}
+
+pre {
+    background:#f5f5f5;
+    padding:1rem;
+    border:1px solid #ddd;
+    overflow-x:auto;
+}
+
+hr {
+    border:none;
+    border-top:1px solid #ddd;
+    margin:1.5rem 0;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+<h2 id="sommaire">Sommaire</h2>
+<ul>
+<li><a href="#utilisation-des-textures">Utilisation des textures</a></li>
+<li><a href="#utilisation-des-zones-de-texte">Utilisation des zones de texte</a></li>
+<li><a href="#utilisation-des-boutons">Utilisation des boutons</a></li>
+</ul>
+<hr>
+<h1 id="utilisation-des-textures">UTILISATION DES TEXTURES </h1>
+<hr>
+<h3 id="dclarer-une-texture--2-tapes-">Déclarer une texture ( 2 étapes ) </h3>
+<p>📄 <strong>A faire dans :</strong> <code>VariablesGlobales.h</code> 💻 <strong>Code C</strong> : ``<code> extern SDL_Texture* maTexture; </code>``</p>
+<p>Le mot-clé <code>extern</code> indique que la variable existe dans un autre fichier.</p>
+<p>📄 <strong>A faire dans :</strong> <code>VariablesGlobales.c</code> 💻 <strong>Code C</strong> : <code>SDL_Texture* maTexture = NULL;</code></p>
+<p>⚠️ Cette déclaration ne doit apparaître qu'une seule fois dans le projet.</p>
+<hr>
+<h4 id="-sous-programmes-disponibles-pour-la-cration-de-textures">🛠️ Sous-programmes disponibles pour la création de textures</h4>
+<hr>
+<h3 id="-sp_creation_texture_rectangle"><strong>⌘ SP_Creation_Texture_Rectangle()</strong></h3>
+<h5 id="-appel-dans--initialisationtexturec--initialisationtextureh">📄 Appel dans : <code>InitialisationTexture.c / InitialisationTexture.h</code></h5>
+<h5 id="-bibliothque-associe--outilsdessinc--outilsdessinh">📚 Bibliothèque associée : <code>OutilsDessin.c</code> / <code>OutilsDessin.h</code></h5>
+<h5 id="-code-c---prototype-cration-dune-texture-rectangle-colore">💻 <strong>Code C - Prototype:</strong> Création d'une texture rectangle colorée </h5>
+<pre><code>SDL_Texture* SP_Creation_Texture_Rectangle( int largeur_texture, int hauteur_texture, SDL_Color Couleur_fond );</code></pre>
+<h5 id="-code-c---exemple-">💻 <strong>Code C - Exemple :</strong></h5>
+<pre><code>maTexture = SP_Creation_Texture_Rectangle( TAILLE_CELLULE, TAILLE_CELLULE, ROUGE);</code></pre>
+<hr>
+<h3 id="-sp_creation_texture_depuis_image"><strong>⌘ SP_Creation_Texture_Depuis_Image()</strong></h3>
+<h5 id="-bibliothque-associe--outilsdessinc--outilsdessinh">📚 Bibliothèque associée : <code>OutilsDessin.c</code> / <code>OutilsDessin.h</code></h5>
+<h5 id="-code-c---prototype--cration-dune-texture-depuis-une-image-pgn">💻 <strong>Code C - Prototype :</strong> Création d'une texture depuis une image PGN </h5>
+<pre><code>SDL_Texture* SP_Creation_Texture_Depuis_Image( char* nom_fichier_image, int largeur_texture, int hauteur_texture );</code></pre>
+<h5 id="-code-c---exemple-">💻 <strong>Code C - Exemple :</strong> </h5>
+<pre><code>maTexture = SP_Creation_Texture_Depuis_Image(  "jungle.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);</code></pre>
+<hr>
+<h3 id="-sp_creation_cercle_dans_texture_carre"><strong>⌘ SP_Creation_Cercle_Dans_Texture_Carre()</strong></h3>
+<h5 id="-bibliothque-associe--outilsdessinc--outilsdessinh">📚 Bibliothèque associée : <code>OutilsDessin.c</code> / <code>OutilsDessin.h</code></h5>
+<h5 id="-code-c---prototype--cration-dune-texture-carre-avec-un-cercle-intrieur-color">💻 <strong>Code C - Prototype :</strong> Création d'une texture carrée avec un cercle intérieur coloré </h5>
+<pre><code>SDL_Texture* SP_Creation_Cercle_Dans_Texture_Carre( float radius, int tailleCarre, SDL_Color couleur );</code></pre>
+<h5 id="-code-c---exemple">💻 <strong>Code C - Exemple:</strong> </h5>
+<pre><code>maTexture = SP_Creation_Cercle_Dans_Texture_Carre( 0.8*TAILLE_CELLULE, TAILLE_CELLULE, ROUGE ) ; </code></pre>
+<hr>
+<h3 id="-sp_copier_texture_dans_texture"><strong>⌘ SP_Copier_Texture_Dans_Texture()</strong></h3>
+<h5 id="-bibliothque-associe--outilsdessinc--outilsdessinh">📚 Bibliothèque associée : <code>OutilsDessin.c</code> / <code>OutilsDessin.h</code></h5>
+<h5 id="-code-c---prototype--copier-une-texture-dans-une-autre">💻 <strong>Code C - Prototype :</strong> Copier une texture dans une autre</h5>
+<pre><code>void SP_Copier_Texture_Dans_Texture( float x, float y, SDL_Texture* texture_cible, SDL_Texture*  texture_source );</code></pre>
+<h5 id="-code-c---exemple">💻 <strong>Code C - Exemple:</strong> </h5>
+<pre><code>SP_Copier_Texture_Dans_Texture( 0 , 0 , maTextureDestination , maTextureSource ) ; </code></pre>
+<hr>
+<h4 id="-sous-programmes-disponibles-pour-dessiner-les-textures-dans-le-renderers">🛠️ Sous-programmes disponibles pour dessiner les textures dans le renderers</h4>
+<hr>
+<h3 id="-sp_dessiner_texture"><strong>⌘ SP_Dessiner_Texture()</strong></h3>
+<h5 id="-bibliothque-associe--outilsdessinc--outilsdessinh">📚 Bibliothèque associée : <code>OutilsDessin.c</code> / <code>OutilsDessin.h</code></h5>
+<h5 id="-code-c---prototype--dessiner-une-texture-dans-le-renderer">💻 <strong>Code C - Prototype :</strong> Dessiner une texture dans le renderer</h5>
+<pre><code>void SP_Dessiner_Texture(SDL_Texture* texture, int x , int y , int largeur_texture , int hauteur_texture)</code></pre>
+<h5 id="-code-c---exemple">💻 <strong>Code C - Exemple:</strong> </h5>
+<pre><code>SP_Dessiner_Texture(maTexture, 10 , 20 , 10*TAILLE_CELLULE , 5*TAILLE_CELLULE) , </code></pre>
+<hr>
+<h1 id="utilisation-des-zones-de-texte">UTILISATION DES ZONES DE TEXTE</h1>
+<hr>
+<h4 id="dclarer-une-zone-de-texte--2-tapes-">Déclarer une zone de texte ( 2 étapes )</h4>
+<p>📄 <strong>A faire dans :</strong> <code>VariablesGlobales.h</code> 💻 <strong>Code C</strong> : ``<code> extern type_ZoneTexte maZoneTexte; </code>``</p>
+<p>Le mot-clé <code>extern</code> indique que la variable existe dans un autre fichier.</p>
+<p>📄 <strong>A faire dans :</strong> <code>VariablesGlobales.c</code> 💻 <strong>Code C</strong> : <code>type_ZoneTexte maZoneTexte = NULL;</code></p>
+<hr>
+<h4 id="-sous-programmes-disponibles-pour-la-cration-des-zones-de-textes">🛠️ Sous-programmes disponibles pour la création des zones de textes</h4>
+<hr>
+<h3 id="-sp_creation_zone_texte"><strong>⌘ SP_Creation_Zone_Texte()</strong></h3>
+<h5 id="-bibliothque-associe--outilszonetextec--outilszonetexteh">📚 Bibliothèque associée : <code>OutilsZoneTexte.c</code> / <code>OutilsZoneTexte.h</code></h5>
+<h5 id="-code-c---prototype-cration-dune-zone-de-texte-avec-choix-de-la-police-de-caratres-et-la-taille-de-cette-police">💻 <strong>Code C - Prototype:</strong> Création d'une zone de texte avec choix de la police de caratères et la taille de cette police</h5>
+<pre><code>SP_Creation_Zone_Texte (type_ZoneTexte* zoneTexte,char* nomPolice,float taillePolice,float x,float y) </code></pre>
+<h5 id="-code-c---exemple-">💻 <strong>Code C - Exemple :</strong></h5>
+<pre><code>SP_Creation_Zone_Texte (maZoneTexte,"arial_bold",10,25,30,) </code></pre>
+<hr>
+<h3 id="-sp_dessiner_zone_texte"><strong>⌘ SP_Dessiner_Zone_Texte()</strong></h3>
+<h5 id="-bibliothque-associe--outilszonetextec--outilszonetexteh">📚 Bibliothèque associée : <code>OutilsZoneTexte.c</code> / <code>OutilsZoneTexte.h</code></h5>
+<h5 id="-code-c---prototype-dessin-dune-zone-de-texte-dans-le-renderer">💻 <strong>Code C - Prototype:</strong> Dessin d'une zone de texte  dans le renderer</h5>
+<pre><code>SP_Dessiner_Zone_Texte (type_ZoneTexte zoneTexte , char* text , SDL_Color textColor )</code></pre>
+<h5 id="-code-c---exemple-">💻 <strong>Code C - Exemple :</strong></h5>
+<pre><code>SP_Dessiner_Zone_Texte (maZoneTexte ,"Salut et Bienvenu", ROUGE )</code></pre>
+<hr>
+<h1 id="utilisation-des-boutons">UTILISATION DES BOUTONS</h1>
+<hr>
+<h3 id="dclarer-un-bouton-ou-une-liste-de-boutons--2-tapes-">Déclarer un bouton ou une liste de boutons ( 2 étapes ) </h3>
+<p>📄 <strong>A faire dans :</strong> <code>VariablesGlobales.h</code> 💻 <strong>Code C</strong> : ``<code> extern type_Bouton ListeBouton_Menu_Accueil[3]; </code>``</p>
+<p>Le mot-clé <code>extern</code> indique que la variable existe dans un autre fichier.</p>
+<p>📄 <strong>A faire dans :</strong> <code>VariablesGlobales.c</code> 💻 <strong>Code C</strong> : <code>type_Bouton ListeBouton_Menu_Accueil[3];</code></p>
+<hr>
+<h4 id="-sous-programmes-disponibles-pour-la-cration-des-boutons">🛠️ Sous-programmes disponibles pour la création des boutons</h4>
+<hr>
+<h3 id="-sp_creation_bouton"><strong>⌘ SP_Creation_Bouton()</strong></h3>
+<h5 id="-bibliothque-associe--outilsboutonc--outilsboutonh">📚 Bibliothèque associée : <code>OutilsBouton.c</code> / <code>OutilsBouton.h</code></h5>
+<h5 id="-code-c---prototype-cration-dun-bouton-avec-lensemble-de-ses-paramtres">💻 <strong>Code C - Prototype:</strong> Création d'un bouton avec l'ensemble de ses paramètres</h5>
+<pre><code>void SP_Creation_Bouton (type_Bouton *button, char* nomPolice,float taillePolice,float x,float y,float h,float w,char* text,SDL_Color textColor,SDL_Color backGroundColor); 
+</code></pre>
+<h5 id="-code-c---exemple-">💻 <strong>Code C - Exemple :</strong></h5>
+<pre><code>SP_Creation_Bouton(ListeBouton_Menu_Accueil,"arial_bold",20,0,TAILLE_CELLULE,4*TAILLE_CELLULE,TAILLE_CELLULE,"PARAMETRES",BLEU_CLAIR,ROUGE);
+SP_Creation_Bouton(ListeBouton_Menu_Accueil+1,"arial_bold",20,0,2*TAILLE_CELLULE,4*TAILLE_CELLULE,TAILLE_CELLULE,"JOUER",BLEU_CLAIR,ROUGE);
+SP_Creation_Bouton(ListeBouton_Menu_Accueil+2,"arial_bold",20,0,3*TAILLE_CELLULE,4*TAILLE_CELLULE,TAILLE_CELLULE,"QUITTER",BLEU_CLAIR,ROUGE);</code></pre>
+<hr>
+<h3 id="-void-sp_creation_bouton_texture"><strong>⌘ void SP_Creation_Bouton_Texture()</strong></h3>
+<h5 id="-bibliothque-associe--outilsboutonc--outilsboutonh">📚 Bibliothèque associée : <code>OutilsBouton.c</code> / <code>OutilsBouton.h</code></h5>
+<h5 id="-code-c---prototype-cration-dun-bouton-sans-texte-mais-rempli-par-une-texture-au-choix">💻 <strong>Code C - Prototype:</strong> Création d'un bouton sans texte mais rempli par une texture au choix</h5>
+<pre><code>void SP_Creation_Bouton_Texture(type_Bouton *button,float x, float y,float w, float h,SDL_Texture *texture)</code></pre>
+<h5 id="-code-c---exemple-">💻 <strong>Code C - Exemple :</strong></h5>
+<pre><code>SP_Creation_Bouton_Texture(ListeBouton_Menu_Accueil,10,15, 5*TAILLE_CELLULE,4*TAILLE_CELLULE float h,maTexture);</code></pre>
+<hr>
+<h4 id="-sous-programmes-disponibles-pour-le-dessin-des-boutons-dand-le-renderer">🛠️ Sous-programmes disponibles pour le dessin des boutons dand le renderer</h4>
+<hr>
+<h3 id="-void-sp_dessiner_bouton"><strong>⌘ void SP_Dessiner_Bouton()</strong></h3>
+<h5 id="-bibliothque-associe--outilsboutonc--outilsboutonh">📚 Bibliothèque associée : <code>OutilsBouton.c</code> / <code>OutilsBouton.h</code></h5>
+<h5 id="-code-c---prototype-dessin-dun-bouton-dans-le-renderer">💻 <strong>Code C - Prototype:</strong> Dessin d'un bouton dans le renderer</h5>
+<pre><code>void SP_Dessiner_Bouton(type_Bouton button ) ; </code></pre>
+<h5 id="-code-c---exemple-">💻 <strong>Code C - Exemple :</strong></h5>
+<pre><code>SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[0]) ;
+SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[1]) ;
+SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[2]) ;</code></pre>
+<hr>
+<h4 id="-sous-programmes-disponibles-pour-utiliser-les-boutons">🛠️ Sous-programmes disponibles pour utiliser les boutons </h4>
+<hr>
+<h3 id="-int-sp_surveillance_bouton">⌘ int SP_Surveillance_Bouton()</h3>
+<h5 id="-bibliothque-associe--outilsboutonc--outilsboutonh">📚 Bibliothèque associée : <code>OutilsBouton.c</code> / <code>OutilsBouton.h</code></h5>
+<h5 id="-code-c---prototype-permet-de-surveiller-ltat-dun-bouton-par-rapport--un-click-de-souris">💻 <strong>Code C - Prototype:</strong> Permet de surveiller l'état d'un bouton par rapport à un click de souris</h5>
+<pre><code>int SP_Surveillance_Bouton(SDL_Event e,type_Bouton* boutonToCheck,int nbBouton)</code></pre>
+<h5 id="-code-c---exemple-">💻 <strong>Code C - Exemple :</strong></h5>
+<pre><code>int flag = SP_Surveillance_Bouton(e, ListeBouton_Menu_Accueil, 3);
+
+if (flag == 0)  {
+    printf("Tu viens d'appuyer sur ListeBouton_Menu_Accueil[0] \n") ;
+}
+
+else if (flag == 1)  {
+    printf("Tu viens d'appuyer sur ListeBouton_Menu_Accueil[1] \n") ;
+}
+
+else if (flag == 1)  {
+    printf("Tu viens d'appuyer sur ListeBouton_Menu_Accueil[2] \n") ;
+}</code></pre>
+
+</body>
+
+</html>
