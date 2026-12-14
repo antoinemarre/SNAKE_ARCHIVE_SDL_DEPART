@@ -14,11 +14,13 @@
 #include "Bibliotheque_header/OutilsZoneTexte.h"
 #include "InitialisationJeu.h"
 #include "InitialisationTexture.h"
+#include "GestionJeu.h"
 
 
 void affichage_partie(void){
     SP_Dessiner_Texture(TEXTURE_FOND_PARTIE, 0, 0, FENETRE_LARGEUR, FENETRE_HAUTEUR);
-    SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, 0, 0, TAILLE_CELLULE, TAILLE_CELLULE);
+    int difficulte=1
+    dessiner_tete(difficulte);
 }
 
 

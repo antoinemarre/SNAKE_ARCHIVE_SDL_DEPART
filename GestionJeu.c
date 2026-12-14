@@ -20,39 +20,87 @@
 #include "InitialisationJeu.h"
 #include "GestionJeu.h"
 
-void avancer_serpent (int direction) {
-    // direction : 0 = haut, 1 = droite, 2 = bas, 3 = gauche
-    int touche_appuyée = -1;
-    int direction_actuelle = 1; //direction initiale (droite)
-    int direction_suivante = 1; 
-    void gestion_partie(SDL_Event event) {
-        touche_appuyée = SP_Gestion_Clavier(event);
-        if (touche_appuyée != -1) {
-            switch (touche_appuyée) {
-                case SDLK_UP :
-                    if (direction_actuelle != 2) { // ne peut pas aller vers le bas si on va vers le haut
-                        direction_suivante = 0; // haut
-                    }
-                    break;
-                case SDLK_DOWN :
-                    if (direction_actuelle != 0) { // ne peut pas aller vers le haut si on va vers le bas
-                        direction_suivante = 2; // bas
-                    }
-                    break;
-                case SDLK_LEFT :
-                    if (direction_actuelle != 1) { // ne peut pas aller vers la droite si on va vers la gauche
-                        direction_suivante = 3; // gauche
-                    }
-                    break;
-                case SDLK_RIGHT :
-                    if (direction_actuelle != 3) { // ne peut pas aller vers la gauche si on va vers la droite
-                        direction_suivante = 1; // droite
-                    }
-                    break;
+static Direction direction_actuelle = RIGHT;
+static int position_largeur = FENETRE_LARGEUR / 2;
+static int position_hauteur = FENETRE_HAUTEUR / 2;
+static Uint32 temps_precedent = 0;
+
+void gestion_jeu(SDL_Event event) {
+    int touche_appuyee = SP_Gestion_Clavier(event);
+
+    if (touche_appuyee == -1) {
+        return;
+    }
+
+    switch (touche_appuyee) {
+        case UP:
+            if (direction_actuelle != DOWN) {
+                direction_actuelle = UP;
             }
-
-
-        }
-    }   
+            break;
+        case DOWN:
+            if (direction_actuelle != UP) {
+                direction_actuelle = DOWN;
+            }
+            break;
+        case LEFT:
+            if (direction_actuelle != RIGHT) {
+                direction_actuelle = LEFT;
+            }
+            break;
+        case RIGHT:
+            if (direction_actuelle != LEFT) {
+                direction_actuelle = RIGHT;
+            }
+            break;
+    }
 }
 
+void dessiner_tete(void,difficulte) {
+    int intervalle = 50;
+    int nombre_pas = 1;
+    Uint32 temps_actuel = SDL_GetTicks();
+
+    switch (difficulte) {
+        case 1:
+            intervalle = 50;
+            nombre_pas = 1;
+            break;
+        case 2:
+            intervalle = 10;
+            nombre_pas = 1;
+            break;
+        case 3:
+            intervalle = 1;
+            nombre_pas = 10;//pour rendre le mode hardcore impossible
+            break;
+    }
+
+    if (temps_precedent == 0) {
+        temps_precedent = temps_actuel;
+    } else if (temps_actuel - temps_precedent >= (Uint32)intervalle) {
+        for (int pas = 0; pas < nombre_pas; pas++) {
+            if (direction_actuelle == UP) {
+                position_hauteur -= TAILLE_PAS;
+            } else if (direction_actuelle == DOWN) {
+                position_hauteur += TAILLE_PAS;
+            } else if (direction_actuelle == LEFT) {
+                position_largeur -= TAILLE_PAS;
+            } else {
+                position_largeur += TAILLE_PAS;
+            }
+        }
+
+        temps_precedent = temps_actuel;
+    }
+
+    if (direction_actuelle == UP) {
+        SP_Dessiner_Texture(TEXTURE_TETE_UP, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
+    } else if (direction_actuelle == DOWN) {
+        SP_Dessiner_Texture(TEXTURE_TETE_DOWN, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
+    } else if (direction_actuelle == LEFT) {
+        SP_Dessiner_Texture(TEXTURE_TETE_LEFT, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
+    } else {
+        SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
+    }
+}

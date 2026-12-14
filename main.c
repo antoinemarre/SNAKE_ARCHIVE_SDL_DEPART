@@ -83,11 +83,10 @@ int main(int argc, char *argv[]) {
                 if (etatMenu == MENU_ACCEUIL) {
                     SP_Gestion_Evenements_Menu_Accueil(e, &etatMenu);
                 } else if (etatMenu == MENU_JEU) {
-                    gestion_partie(e);
+                    gestion_jeu(e);
                 }
 
         }
-
         SP_Nettoyer_Ecran(NOIR) ;
 
         SP_Gestion_Graphismes(etatMenu);

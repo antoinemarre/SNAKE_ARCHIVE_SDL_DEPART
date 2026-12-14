@@ -68,7 +68,7 @@ objet/macos/InitialisationJeu.o: InitialisationJeu.c \
   Bibliotheque_header/OutilsBoiteSaisie.h \
   Bibliotheque_header/OutilsCouleur.h \
   Bibliotheque_header/OutilsZoneTexte.h InitialisationJeu.h \
-  InitialisationTexture.h
+  InitialisationTexture.h GestionJeu.h
 
 /opt/homebrew/include/SDL3/SDL.h:
 
@@ -219,3 +219,5 @@ Bibliotheque_header/OutilsZoneTexte.h:
 InitialisationJeu.h:
 
 InitialisationTexture.h:
+
+GestionJeu.h:
