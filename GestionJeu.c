@@ -1,4 +1,5 @@
 #include <SDL3/SDL.h>
+#include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,10 +42,93 @@ static int gemmeVisible = 0;
 static SDL_Texture* texturePomme;
 static SDL_Texture* textureGemme;
 static SDL_Texture* textureGameOver;
+static MIX_Mixer* mixerSons;
+static MIX_Audio* sonPomme;
+static MIX_Audio* sonGemme;
+static MIX_Audio* sonMort;
+static int initialisationSonsTentee = 0;
+static int numeroSonPommeCharge = 0;
+static int numeroSonGemmeCharge = 0;
+static int chargementSonMortTente = 0;
 static TTF_Font* policeScore;
 static type_Bouton boutonRejouer;
 static int boutonRejouerInitialise = 0;
 static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu);
+
+static void SP_Initialiser_Sons(void) {
+    if (!initialisationSonsTentee) {
+        initialisationSonsTentee = 1;
+        if (!MIX_Init()) {
+            printf("Impossible d'initialiser SDL_mixer : %s\n", SDL_GetError());
+            return;
+        }
+
+        mixerSons = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
+        if (mixerSons == NULL) {
+            printf("Impossible de créer le lecteur audio : %s\n", SDL_GetError());
+            MIX_Quit();
+            return;
+        }
+    }
+
+    if (mixerSons == NULL) {
+        return;
+    }
+
+    if (numeroSonPommeCharge != NUMERO_SON_POMME || sonPomme == NULL) {
+        char chemin[80];
+        snprintf(chemin, sizeof(chemin), "sons/son_pomme_%d.mp3", NUMERO_SON_POMME);
+        MIX_Audio* nouveauSon = MIX_LoadAudio(mixerSons, chemin, true);
+        if (nouveauSon != NULL) {
+            if (sonPomme != NULL) {
+                MIX_DestroyAudio(sonPomme);
+            }
+            sonPomme = nouveauSon;
+            numeroSonPommeCharge = NUMERO_SON_POMME;
+        } else {
+            printf("Impossible de charger %s : %s\n", chemin, SDL_GetError());
+        }
+    }
+
+    if (numeroSonGemmeCharge != NUMERO_SON_GEMME || sonGemme == NULL) {
+        char chemin[80];
+        snprintf(chemin, sizeof(chemin), "sons/son_gemme_%d.mp3", NUMERO_SON_GEMME);
+        MIX_Audio* nouveauSon = MIX_LoadAudio(mixerSons, chemin, true);
+        if (nouveauSon != NULL) {
+            if (sonGemme != NULL) {
+                MIX_DestroyAudio(sonGemme);
+            }
+            sonGemme = nouveauSon;
+            numeroSonGemmeCharge = NUMERO_SON_GEMME;
+        } else {
+            printf("Impossible de charger %s : %s\n", chemin, SDL_GetError());
+        }
+    }
+
+    if (!chargementSonMortTente) {
+        chargementSonMortTente = 1;
+        sonMort = MIX_LoadAudio(mixerSons, "sons/rickroll.mp3", true);
+        if (sonMort == NULL) {
+            printf("Impossible de charger sons/rickroll.mp3 : %s\n", SDL_GetError());
+        }
+    }
+}
+
+static void SP_Jouer_Son(MIX_Audio* son) {
+    if (son != NULL && !MIX_PlayAudio(mixerSons, son)) {
+        printf("Impossible de jouer le son : %s\n", SDL_GetError());
+    }
+}
+
+void SP_Fermer_Sons(void) {
+    if (mixerSons != NULL) {
+        MIX_Quit();
+        mixerSons = NULL;
+        sonPomme = NULL;
+        sonGemme = NULL;
+        sonMort = NULL;
+    }
+}
 
 static void SP_Initialiser_Corps(void) {
     for (int i = 0; i < LONGUEUR_MAX_SERPENT; i++) {
@@ -184,6 +268,7 @@ static void SP_Sauvegarder_Gemmes(void) {
 /* Recommence le score et replace la tête au début d'une nouvelle partie. */
 void SP_Demarrer_Nouvelle_Partie(void) {
     SP_Initialiser_Score();
+    SP_Initialiser_Sons();
     scoreActuel = 0;
     pommesMangees = 0;
     gemmeVisible = 0;
@@ -218,6 +303,7 @@ static void SP_Verifier_Collisions_Score(void) {
         serpentX + TAILLE_CELLULE > pommeX &&
         serpentY < pommeY + TAILLE_CELLULE &&
         serpentY + TAILLE_CELLULE > pommeY) {
+        SP_Jouer_Son(sonPomme);
         SP_Compter_Score(100);
         taille_corps++;
         pommesMangees++;
@@ -232,6 +318,7 @@ static void SP_Verifier_Collisions_Score(void) {
                serpentY < gemmeY + TAILLE_CELLULE &&
                serpentY + TAILLE_CELLULE > gemmeY &&
                gemmeVisible) {
+        SP_Jouer_Son(sonGemme);
         SP_Compter_Score(200);
         gemmesDetenues++;
         SP_Sauvegarder_Gemmes();
@@ -254,6 +341,7 @@ static int SP_Verifier_Collision_Bord(int* etatMenu) {
 
         textureGameOver = SP_Creation_Texture_Depuis_Image(
             "ecran_game_over_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
+        SP_Jouer_Son(sonMort);
         *etatMenu = MENU_GAME_OVER;
         return 1;
     }

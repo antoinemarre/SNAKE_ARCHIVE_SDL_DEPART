@@ -44,5 +44,7 @@ extern SDL_Texture*     TEXTURE_FOND_PARAMETRAGE            ;
 
 extern int NIVEAU_JEU;
 extern int taille_corps;
+extern int NUMERO_SON_POMME;
+extern int NUMERO_SON_GEMME;
 
 #endif // COULEURS_H_INCLUDED

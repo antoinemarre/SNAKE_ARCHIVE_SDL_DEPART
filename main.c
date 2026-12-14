@@ -104,6 +104,7 @@ int main(int argc, char *argv[]) {
         SDL_Delay(16); // ~60 FPS
     }
 
+    SP_Fermer_Sons();
     SP_Quitter_SDL();
 
     return 0;

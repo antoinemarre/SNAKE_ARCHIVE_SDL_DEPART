@@ -6,19 +6,24 @@ CC = ../Outils/ucrt64/bin/gcc.exe
 CFLAGS = -Wall -g -MMD -MP \
          -I../SDL3/include \
          -I../SDL3_image/include \
-         -I../SDL3_ttf/include
+         -I../SDL3_ttf/include \
+         -I../SDL3_mixer/include
 LDFLAGS = -L../SDL3/lib \
           -L../SDL3_image/lib \
-          -L../SDL3_ttf/lib
-LIBS = -lSDL3 -lSDL3_image -lSDL3_ttf
+          -L../SDL3_ttf/lib \
+          -L../SDL3_mixer/lib
+LIBS = -lSDL3 -lSDL3_image -lSDL3_ttf -lSDL3_mixer
 ROOT_TARGET := SNAKE.exe
 OBJDIR := objet/windows
 else
 CC = clang
 PKG_CONFIG ?= pkg-config
 SDL_PACKAGES := sdl3 sdl3-image sdl3-ttf
-CFLAGS = -Wall -g -MMD -MP $(shell $(PKG_CONFIG) --cflags $(SDL_PACKAGES) 2>/dev/null)
-SDL_LIBS = $(shell $(PKG_CONFIG) --libs $(SDL_PACKAGES) 2>/dev/null)
+SDL3_MIXER_PREFIX ?= $(shell $(PKG_CONFIG) --variable=prefix sdl3-mixer 2>/dev/null)
+CFLAGS = -Wall -g -MMD -MP $(shell $(PKG_CONFIG) --cflags $(SDL_PACKAGES) 2>/dev/null) \
+         -I$(SDL3_MIXER_PREFIX)/include
+SDL_LIBS = $(shell $(PKG_CONFIG) --libs $(SDL_PACKAGES) 2>/dev/null) \
+           -L$(SDL3_MIXER_PREFIX)/lib -lSDL3_mixer
 ROOT_TARGET := SNAKE
 OBJDIR := objet/macos
 
@@ -31,6 +36,11 @@ check-deps:
 	@"$(PKG_CONFIG)" --exists $(SDL_PACKAGES) || { \
 		echo "Erreur : SDL3, SDL3_image et SDL3_ttf sont requis."; \
 		echo "Installez-les avec Homebrew : brew install sdl3 sdl3_image sdl3_ttf"; \
+		exit 1; \
+	}
+	@"$(PKG_CONFIG)" --modversion sdl3-mixer >/dev/null 2>&1 || { \
+		echo "Erreur : SDL3_mixer est requis."; \
+		echo "Installez-le avec Homebrew : brew install sdl3_mixer"; \
 		exit 1; \
 	}
 endif
