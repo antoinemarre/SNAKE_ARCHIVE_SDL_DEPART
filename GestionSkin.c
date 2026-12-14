@@ -9,14 +9,15 @@
 #include "InitialisationTexture.h"
 #include "MesTypes.h"
 
-static const char* nomsSkin[4] = {
-    "TETE_UP", "CORPS", "bord_arene", "jungle"
+static const char* nomsSkin[5] = {
+    "TETE_UP", "CORPS", "fond_jeu", "Pomme", "Gemme"
 };
-static const char* titresSkin[4] = {
-    "TETE", "CORPS", "BORD ARENE", "FOND ARENE"
+static const char* titresSkin[5] = {
+    "TETE", "CORPS", "FOND JEU", "POMME", "GEMME"
 };
-static int numeroSkin[4] = {1, 1, 1, 1};
-static SDL_Texture** texturesSkin[4];
+static int numeroSkin[5] = {1, 1, 1, 2, 2};
+static SDL_Texture** texturesSkin[5];
+static SDL_Texture* texturesObjet[2];
 static int menuSkinInitialise = 0;
 static const char* orientationsTete[4] = {
     "TETE_UP", "TETE_DOWN", "TETE_LEFT", "TETE_RIGHT"
@@ -25,6 +26,11 @@ static SDL_Texture** texturesTete[4] = {
     &TEXTURE_TETE_UP, &TEXTURE_TETE_DOWN,
     &TEXTURE_TETE_LEFT, &TEXTURE_TETE_RIGHT
 };
+
+/* Retourne le nombre maximal de variantes pour chaque élément. */
+static int SP_Maximum_Skin(int element) {
+    return (element < 2) ? 10 : (element == 2 ? 5 : 2);
+}
 
 /* Charge l'image correspondant à un élément et un numéro de skin. */
 static SDL_Texture* SP_Charger_Skin(int element, int numero) {
@@ -46,7 +52,7 @@ static SDL_Texture* SP_Charger_Skin(int element, int numero) {
     }
     fclose(fichier);
 
-    int taille = (element == 3) ? STADE_LARGEUR : TAILLE_CELLULE;
+    int taille = (element == 2) ? STADE_LARGEUR : TAILLE_CELLULE;
     return SP_Creation_Texture_Depuis_Image(nomImage, taille, taille);
 }
 
@@ -91,13 +97,23 @@ static void SP_Initialiser_Menu_Skin(void) {
 
     SP_Texture_Arene();
     if (TEXTURE_BORD_ARENE == NULL) {
-        TEXTURE_BORD_ARENE = SP_Charger_Skin(2, 1);
+        TEXTURE_BORD_ARENE = SP_Creation_Texture_Depuis_Image(
+            "bord_arene_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
     }
 
-    texturesSkin[0] = &TEXTURE_TETE_RIGHT;
+    texturesSkin[0] = &TEXTURE_TETE_UP;
     texturesSkin[1] = &TEXTURE_CORPS_SERPENT;
-    texturesSkin[2] = &TEXTURE_BORD_ARENE;
-    texturesSkin[3] = &TEXTURE_FOND_ARENE;
+    texturesSkin[2] = &TEXTURE_FOND_ARENE;
+    texturesObjet[0] = SP_Obtenir_Texture_Objet(0);
+    texturesObjet[1] = SP_Obtenir_Texture_Objet(1);
+    for (int i = 0; i < 2; i++) {
+        if (texturesObjet[i] == NULL) {
+            texturesObjet[i] = SP_Charger_Skin(i + 3, 2);
+            SP_Definir_Texture_Objet(i, texturesObjet[i]);
+        }
+    }
+    texturesSkin[3] = &texturesObjet[0];
+    texturesSkin[4] = &texturesObjet[1];
     menuSkinInitialise = 1;
 }
 
@@ -115,8 +131,8 @@ void SP_Dessiner_Menu_Skin(void) {
                         FENETRE_LARGEUR, FENETRE_HAUTEUR);
     SP_Dessiner_Bouton_Retour_Menu();
 
-    for (int i = 0; i < 4; i++) {
-        float y = 130.0f + i * 150.0f;
+    for (int i = 0; i < 5; i++) {
+        float y = 90.0f + i * 145.0f;
         SDL_RenderDebugText(renderer, 100.0f, y + 20.0f, titresSkin[i]);
         SP_Dessiner_Fleche(330.0f, y, "<");
 
@@ -126,7 +142,8 @@ void SP_Dessiner_Menu_Skin(void) {
 
         SP_Dessiner_Fleche(500.0f, y, ">");
         char numero[8];
-        snprintf(numero, sizeof(numero), "%d/20", numeroSkin[i]);
+        int dernierNumero = SP_Maximum_Skin(i);
+        snprintf(numero, sizeof(numero), "%d/%d", numeroSkin[i], dernierNumero);
         SDL_RenderDebugText(renderer, 570.0f, y + 20.0f, numero);
     }
 }
@@ -134,8 +151,9 @@ void SP_Dessiner_Menu_Skin(void) {
 /* Passe à la variante précédente ou suivante si son image existe. */
 static void SP_Choisir_Skin(int element, int direction) {
     int nouveauNumero = numeroSkin[element] + direction;
-    if (nouveauNumero < 1) nouveauNumero = 20;
-    if (nouveauNumero > 20) nouveauNumero = 1;
+    int dernierNumero = SP_Maximum_Skin(element);
+    if (nouveauNumero < 1) nouveauNumero = dernierNumero;
+    if (nouveauNumero > dernierNumero) nouveauNumero = 1;
 
     if (element == 0) {
         SDL_Texture* nouvellesTextures[4] = {NULL, NULL, NULL, NULL};
@@ -156,6 +174,14 @@ static void SP_Choisir_Skin(int element, int direction) {
         return;
     }
 
+    if (element >= 3) {
+        int objet = element - 3;
+        SP_Definir_Texture_Objet(objet, nouvelleTexture);
+        texturesObjet[objet] = nouvelleTexture;
+        numeroSkin[element] = nouveauNumero;
+        return;
+    }
+
     SDL_DestroyTexture(*texturesSkin[element]);
     *texturesSkin[element] = nouvelleTexture;
     numeroSkin[element] = nouveauNumero;
@@ -169,8 +195,8 @@ void SP_Gestion_Evenements_Menu_Skin(SDL_Event evenement, int* etatMenu) {
     }
 
     SP_Initialiser_Menu_Skin();
-    for (int i = 0; i < 4; i++) {
-        float y = 130.0f + i * 150.0f;
+    for (int i = 0; i < 5; i++) {
+        float y = 90.0f + i * 145.0f;
         if (evenement.button.x >= 330 && evenement.button.x <= 380 &&
             evenement.button.y >= y && evenement.button.y <= y + 50) {
             SP_Choisir_Skin(i, -1);

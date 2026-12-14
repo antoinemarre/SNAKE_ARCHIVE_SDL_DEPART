@@ -5,6 +5,8 @@
 
 void gestion_jeu(SDL_Event event, int* etatMenu);
 void SP_Demarrer_Nouvelle_Partie(void);
+void SP_Definir_Texture_Objet(int objet, SDL_Texture* texture);
+SDL_Texture* SP_Obtenir_Texture_Objet(int objet);
 void SP_Dessiner_Bouton_Retour_Menu(void);
 void SP_Gestion_Evenements_Menu_Jeu(SDL_Event evenement, int* etatMenu);
 void dessiner_tete(int difficulte);

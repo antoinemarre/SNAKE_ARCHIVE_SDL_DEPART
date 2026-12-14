@@ -30,6 +30,18 @@ static SDL_Texture* texturePomme;
 static SDL_Texture* textureGemme;
 static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu);
 
+void SP_Definir_Texture_Objet(int objet, SDL_Texture* texture) {
+    SDL_Texture** textureActuelle = (objet == 0) ? &texturePomme : &textureGemme;
+    if (*textureActuelle != texture) {
+        SDL_DestroyTexture(*textureActuelle);
+        *textureActuelle = texture;
+    }
+}
+
+SDL_Texture* SP_Obtenir_Texture_Objet(int objet) {
+    return (objet == 0) ? texturePomme : textureGemme;
+}
+
 static void SP_Placer_Pomme(void) {
     int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
     int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
@@ -87,10 +99,14 @@ static void SP_Initialiser_Score(void) {
     }
 
     srand((unsigned int)time(NULL));
-    texturePomme = SP_Creation_Texture_Depuis_Image(
-        "Pomme.png", TAILLE_CELLULE, TAILLE_CELLULE);
-    textureGemme = SP_Creation_Texture_Depuis_Image(
-        "Gemme.png", TAILLE_CELLULE, TAILLE_CELLULE);
+    if (texturePomme == NULL) {
+        texturePomme = SP_Creation_Texture_Depuis_Image(
+            "Pomme_2.png", TAILLE_CELLULE, TAILLE_CELLULE);
+    }
+    if (textureGemme == NULL) {
+        textureGemme = SP_Creation_Texture_Depuis_Image(
+            "Gemme_2.png", TAILLE_CELLULE, TAILLE_CELLULE);
+    }
     SP_Placer_Pomme();
     scoreInitialise = 1;
 }

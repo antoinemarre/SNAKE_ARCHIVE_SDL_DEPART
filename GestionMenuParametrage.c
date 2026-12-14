@@ -9,7 +9,6 @@
 #include "GestionJeu.h"
 
 static type_Bouton boutonsDifficulte[3];
-static type_Bouton boutonsDaltonien[2];
 
 void SP_Structure_Menu_Parametrage(void) {
     float largeur = 210.0f;
@@ -26,13 +25,6 @@ void SP_Structure_Menu_Parametrage(void) {
                        debutX + 2 * (largeur + espace), y, largeur, 70,
                        "Hardcore", BLANC, NOIR);
 
-    float modeX = (FENETRE_LARGEUR - 300.0f) / 2;
-    SP_Creation_Bouton(&boutonsDaltonien[0], "arial_bold", 28,
-                       modeX, y + 120.0f, 300, 70,
-                       "Daltonien : OFF", BLANC, NOIR);
-    SP_Creation_Bouton(&boutonsDaltonien[1], "arial_bold", 28,
-                       modeX, y + 120.0f, 300, 70,
-                       "Daltonien : ON", BLANC, NOIR);
 }
 
 static void SP_Dessiner_Bouton_Neon(type_Bouton bouton, SDL_Color couleur) {
@@ -52,8 +44,6 @@ void SP_Dessiner_Menu_Parametrage(void) {
         SP_Dessiner_Bouton_Neon(boutonsDifficulte[i], couleur);
     }
 
-    SP_Dessiner_Bouton_Neon(boutonsDaltonien[MODE_DALTONIEN],
-                            (SDL_Color){0, 255, 255, 255});
     SP_Dessiner_Bouton_Retour_Menu();
 }
 
@@ -73,8 +63,4 @@ void SP_Gestion_Evenements_Menu_Parametrage(SDL_Event evenement, int* etatMenu) 
         NIVEAU_JEU = choix;
     }
 
-    if (SP_Surveillance_Bouton(evenement,
-                               &boutonsDaltonien[MODE_DALTONIEN], 1) == 0) {
-        MODE_DALTONIEN = 1 - MODE_DALTONIEN;
-    }
 }
