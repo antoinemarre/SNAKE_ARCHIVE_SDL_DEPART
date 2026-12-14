@@ -14,7 +14,7 @@ static const char* nomsSkin[5] = {
 static const char* titresSkin[5] = {
     "TÊTE", "CORPS", "FOND", "POMME", "GEMME"
 };
-static int numeroSkin[5] = {1, 1, 1, 2, 2};
+static int numeroSkin[5] = {1, 1, 1, 1, 1};
 static SDL_Texture** texturesSkin[5];
 static SDL_Texture* texturesObjet[2];
 static int menuSkinInitialise = 0;
@@ -88,7 +88,7 @@ static void SP_Initialiser_Menu_Skin(void) {
     texturesObjet[1] = SP_Obtenir_Texture_Objet(1);
     for (int i = 0; i < 2; i++) {
         if (texturesObjet[i] == NULL) {
-            texturesObjet[i] = SP_Charger_Skin(i + 3, 2);
+            texturesObjet[i] = SP_Charger_Skin(i + 3, 1);
             SP_Definir_Texture_Objet(i, texturesObjet[i]);
         }
     }
@@ -161,6 +161,18 @@ static void SP_Choisir_Skin(int element, int direction) {
     SDL_DestroyTexture(*texturesSkin[element]);
     *texturesSkin[element] = nouvelleTexture;
     numeroSkin[element] = nouveauNumero;
+}
+void SP_Reinitialiser_Corps_Skin(void) {
+    if (!menuSkinInitialise || numeroSkin[1] == 1) {
+        return;
+    }
+    SDL_Texture* textureInitiale = SP_Charger_Skin(1, 1);
+    if (textureInitiale == NULL) {
+        return;
+    }
+    SDL_DestroyTexture(*texturesSkin[1]);
+    *texturesSkin[1] = textureInitiale;
+    numeroSkin[1] = 1;
 }
 void SP_Gestion_Evenements_Menu_Skin(SDL_Event evenement, int* etatMenu) {
     SP_Gestion_Evenements_Menu_Jeu(evenement, etatMenu);

@@ -67,7 +67,7 @@ objet/macos/GestionJeu.o: \
   Bibliotheque_header/OutilsDessin.h \
   /opt/homebrew/Cellar/sdl3_image/3.4.10/include/SDL3_image/SDL_image.h \
   Bibliotheque_header/OutilsEvenement.h \
-  Bibliotheque_header/OutilsCouleur.h GestionJeu.h
+  Bibliotheque_header/OutilsCouleur.h GestionJeu.h GestionSkin.h
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json:
 /opt/homebrew/include/SDL3/SDL.h:
 /opt/homebrew/include/SDL3/SDL_stdinc.h:
@@ -142,3 +142,4 @@ Bibliotheque_header/OutilsDessin.h:
 Bibliotheque_header/OutilsEvenement.h:
 Bibliotheque_header/OutilsCouleur.h:
 GestionJeu.h:
+GestionSkin.h:

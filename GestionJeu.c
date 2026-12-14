@@ -15,6 +15,7 @@
 #include "Bibliotheque_header/OutilsCouleur.h"
 
 #include "GestionJeu.h"
+#include "GestionSkin.h"
 
 #define LONGUEUR_MAX_SERPENT (NOMBRE_CELLULE_LARGEUR * NOMBRE_CELLULE_HAUTEUR * TAILLE_CELLULE / TAILLE_PAS)
 
@@ -160,11 +161,11 @@ static void SP_Initialiser_Score(void) {
     srand((unsigned int)time(NULL));
     if (texturePomme == NULL) {
         texturePomme = SP_Creation_Texture_Depuis_Image(
-            "Pomme_2.png", TAILLE_OBJETS, TAILLE_OBJETS);
+            "Pomme_1.png", TAILLE_OBJETS, TAILLE_OBJETS);
     }
     if (textureGemme == NULL) {
         textureGemme = SP_Creation_Texture_Depuis_Image(
-            "Gemme_2.png", TAILLE_OBJETS, TAILLE_OBJETS);
+            "Gemme_1.png", TAILLE_OBJETS, TAILLE_OBJETS);
     }
     SP_Placer_Pomme();
     scoreInitialise = 1;
@@ -187,6 +188,7 @@ void SP_Demarrer_Nouvelle_Partie(void) {
     scoreActuel = 0;
     pommesMangees = 0;
     gemmeVisible = 0;
+    taille_corps = 2;
     serpentX = STADE_LARGEUR / 2;
     serpentY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2 + STADE_HAUTEUR / 2;
     direction_actuelle = RIGHT;
@@ -489,6 +491,7 @@ void SP_Gestion_Evenements_Game_Over(SDL_Event evenement, int* etatMenu) {
                evenement.button.x <= boutonRejouer.rect.x + boutonRejouer.rect.w &&
                evenement.button.y >= boutonRejouer.rect.y &&
                evenement.button.y <= boutonRejouer.rect.y + boutonRejouer.rect.h) {
+        SP_Reinitialiser_Corps_Skin();
         SP_Demarrer_Nouvelle_Partie();
         *etatMenu = MENU_JEU;
     }
