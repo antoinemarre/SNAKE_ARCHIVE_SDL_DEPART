@@ -16,6 +16,8 @@
 
 #include "GestionJeu.h"
 
+#define LONGUEUR_MAX_SERPENT (NOMBRE_CELLULE_LARGEUR * NOMBRE_CELLULE_HAUTEUR * TAILLE_CELLULE / TAILLE_PAS)
+
 static type_Bouton boutonRetour;
 static int boutonRetourInitialise = 0;
 
@@ -23,6 +25,8 @@ static Direction direction_actuelle = RIGHT;
 static int jeuDemarre = 0;
 static int serpentX = FENETRE_LARGEUR / 2;
 static int serpentY = FENETRE_HAUTEUR / 2;
+static int corpsX[LONGUEUR_MAX_SERPENT];
+static int corpsY[LONGUEUR_MAX_SERPENT];
 static Uint32 temps_precedent = 0;
 static int scoreActuel = 0;
 static int meilleurScore = 0;
@@ -41,6 +45,23 @@ static TTF_Font* policeScore;
 static type_Bouton boutonRejouer;
 static int boutonRejouerInitialise = 0;
 static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu);
+
+static void SP_Initialiser_Corps(void) {
+    for (int i = 0; i < LONGUEUR_MAX_SERPENT; i++) {
+        corpsX[i] = serpentX;
+        corpsY[i] = serpentY;
+
+        if (direction_actuelle == UP) {
+            corpsY[i] += (i + 1) * TAILLE_PAS;
+        } else if (direction_actuelle == DOWN) {
+            corpsY[i] -= (i + 1) * TAILLE_PAS;
+        } else if (direction_actuelle == LEFT) {
+            corpsX[i] += (i + 1) * TAILLE_PAS;
+        } else {
+            corpsX[i] -= (i + 1) * TAILLE_PAS;
+        }
+    }
+}
 
 /* Affiche un texte de score légèrement plus grand que le texte debug SDL. */
 static void SP_Dessiner_Texte_Score(const char* texte, float x, float y) {
@@ -171,6 +192,7 @@ void SP_Demarrer_Nouvelle_Partie(void) {
     direction_actuelle = RIGHT;
     jeuDemarre = 0;
     temps_precedent = 0;
+    SP_Initialiser_Corps();
     SP_Placer_Pomme();
 }
 
@@ -305,6 +327,7 @@ void gestion_jeu(SDL_Event event, int* etatMenu) {
     if (!jeuDemarre) {
         jeuDemarre = 1;
         temps_precedent = SDL_GetTicks();
+        SP_Initialiser_Corps();
     }
 }
 
@@ -337,6 +360,13 @@ void dessiner_tete(int difficulte, int* etatMenu) {
         temps_precedent = temps_actuel;
     } else if (temps_actuel - temps_precedent >= (Uint32)intervalle) {
         for (int pas = 0; pas < nombre_pas; pas++) {
+            for (int i = LONGUEUR_MAX_SERPENT - 1; i > 0; i--) {
+                corpsX[i] = corpsX[i - 1];
+                corpsY[i] = corpsY[i - 1];
+            }
+            corpsX[0] = serpentX;
+            corpsY[0] = serpentY;
+
             if (direction_actuelle == UP) {
                 serpentY -= TAILLE_PAS;
             } else if (direction_actuelle == DOWN) {
@@ -358,6 +388,18 @@ void dessiner_tete(int difficulte, int* etatMenu) {
     SP_Verifier_Collisions_Score();
     SP_Dessiner_Score();
 
+    int nombre_points_corps = taille_corps * (TAILLE_CELLULE / TAILLE_PAS);
+    if (nombre_points_corps > LONGUEUR_MAX_SERPENT) {
+        nombre_points_corps = LONGUEUR_MAX_SERPENT;
+    }
+
+    for (int i = 0; i < nombre_points_corps; i++) {
+        int corpsDessineX = corpsX[i] + (TAILLE_CELLULE - TAILLE_CORPS) / 2;
+        int corpsDessineY = corpsY[i] + (TAILLE_CELLULE - TAILLE_CORPS) / 2;
+        SP_Dessiner_Texture(TEXTURE_CORPS_SERPENT, corpsDessineX, corpsDessineY,
+                            TAILLE_CORPS, TAILLE_CORPS);
+    }
+
     int decalage_tete = (TAILLE_TETE - TAILLE_CELLULE) / 2;
     if (direction_actuelle == UP) {
         SP_Dessiner_Texture(TEXTURE_TETE_UP, serpentX - decalage_tete,
@@ -369,7 +411,8 @@ void dessiner_tete(int difficulte, int* etatMenu) {
         SP_Dessiner_Texture(TEXTURE_TETE_LEFT, serpentX - decalage_tete,
                             serpentY - decalage_tete, TAILLE_TETE, TAILLE_TETE);
     } else {
-        SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, serpentX, serpentY, TAILLE_TETE, TAILLE_TETE);
+        SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, serpentX - decalage_tete,
+                            serpentY - decalage_tete, TAILLE_TETE, TAILLE_TETE);
     }
 }
 static SDL_FRect SP_Rectangle_Bouton_Retour(void) {
