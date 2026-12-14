@@ -86,13 +86,12 @@ int main(int argc, char *argv[]) {
                 } else if (etatMenu == MENU_PARAMETRAGE) {
                     SP_Gestion_Evenements_Menu_Parametrage(e, &etatMenu);
                 } else if (etatMenu == MENU_JEU) {
-                    SP_Gestion_Evenements_Menu_Jeu(e, &etatMenu);
+                    gestion_jeu(e);
                 } else if (etatMenu == MENU_SKIN) {
                     SP_Gestion_Evenements_Menu_Skin(e, &etatMenu);
                  }
 
         }
-
         SP_Nettoyer_Ecran(NOIR) ;
 
         SP_Gestion_Graphismes(etatMenu);

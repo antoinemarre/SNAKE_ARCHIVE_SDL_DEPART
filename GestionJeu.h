@@ -3,10 +3,11 @@
 
 #include <SDL3/SDL.h>
 
-void gestion_partie(SDL_Event event);
+void gestion_jeu(SDL_Event event);
 void SP_Dessiner_Bouton_Retour_Menu(void);
 void SP_Dessiner_Menu_Skin(void);
 void SP_Gestion_Evenements_Menu_Jeu(SDL_Event evenement, int* etatMenu);
 void SP_Gestion_Evenements_Menu_Skin(SDL_Event evenement, int* etatMenu);
+void dessiner_tete(void);
 
 #endif // GESTIONJEU_H_INCLUDED
