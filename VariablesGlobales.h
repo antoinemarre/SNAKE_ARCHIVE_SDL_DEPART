@@ -30,6 +30,7 @@ extern type_ZoneTexte texteAccueil           ;
 //==============================================================*/
 
 extern SDL_Texture*     TEXTURE_FOND_ACCEUIL            ;
+
 extern SDL_Texture*     TEXTURE_FOND_PARTIE             ;
 extern SDL_Texture*     TEXTURE_TETE_UP                ;
 extern SDL_Texture*     TEXTURE_TETE_DOWN              ;

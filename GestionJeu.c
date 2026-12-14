@@ -403,3 +403,45 @@ static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu) {
 void SP_Gestion_Evenements_Menu_Jeu(SDL_Event evenement, int* etatMenu) {
     SP_Gestion_Bouton_Retour(evenement, etatMenu);
 }
+
+void SP_Dessiner_Ecran_Game_Over(void) {
+    if (textureGameOver != NULL) {
+        SP_Dessiner_Texture(textureGameOver, 0, 0,
+                            FENETRE_LARGEUR, FENETRE_HAUTEUR);
+    }
+
+    if (!boutonRejouerInitialise) {
+        float largeur = 200.0f;
+        float hauteur = 55.0f;
+        SP_Creation_Bouton(&boutonRejouer, "arial_bold", 24,
+                           (FENETRE_LARGEUR - largeur) / 2,
+                           FENETRE_HAUTEUR - 100.0f,
+                           largeur, hauteur, "REJOUER", NOIR, BLANC);
+        boutonRejouerInitialise = 1;
+    }
+
+    SP_Dessiner_Bouton(boutonRejouer);
+    SP_Dessiner_Texte_Score("Echap : menu principal",
+                            FENETRE_LARGEUR / 2 - 100.0f,
+                            FENETRE_HAUTEUR - 35.0f);
+}
+
+void SP_Gestion_Evenements_Game_Over(SDL_Event evenement, int* etatMenu) {
+    if (evenement.type == SDL_EVENT_KEY_DOWN) {
+        if (evenement.key.key == SDLK_ESCAPE) {
+            *etatMenu = MENU_ACCEUIL;
+        } else if (evenement.key.key == SDLK_RETURN ||
+                   evenement.key.key == SDLK_SPACE) {
+            SP_Demarrer_Nouvelle_Partie();
+            *etatMenu = MENU_JEU;
+        }
+    } else if (evenement.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+               boutonRejouerInitialise &&
+               evenement.button.x >= boutonRejouer.rect.x &&
+               evenement.button.x <= boutonRejouer.rect.x + boutonRejouer.rect.w &&
+               evenement.button.y >= boutonRejouer.rect.y &&
+               evenement.button.y <= boutonRejouer.rect.y + boutonRejouer.rect.h) {
+        SP_Demarrer_Nouvelle_Partie();
+        *etatMenu = MENU_JEU;
+    }
+}
