@@ -40,7 +40,6 @@ SDL_Texture*     TEXTURE_CORPS_SERPENT            ;
 SDL_Texture*     TEXTURE_FOND_JEU                ;
 SDL_Texture*     TEXTURE_FOND_PARAMETRAGE        ;
 
-int NIVEAU_JEU = DIFFICULTE_INTERMEDIAIRE
-
-;
+int NIVEAU_JEU = DIFFICULTE_INTERMEDIAIRE;
+int taille_corps =2;
 int MODE_DALTONIEN = 0;
