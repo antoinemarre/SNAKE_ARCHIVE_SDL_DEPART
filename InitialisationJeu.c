@@ -21,4 +21,13 @@ void affichage_partie(void){
     SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, 0, 0, TAILLE_CELLULE, TAILLE_CELLULE);
 }
 
+void affichage_arene(){
+    SP_Texture_Arene();
+    int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
+    int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
+
+    SP_Dessiner_Texture(TEXTURE_FOND_ARENE, origineX, origineY,
+                        STADE_LARGEUR, STADE_HAUTEUR);
+    SP_Texture_Bord_Arene();
+}
 

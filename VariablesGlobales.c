@@ -30,6 +30,12 @@ type_ZoneTexte texteAccueil ;
 
 SDL_Texture*     TEXTURE_FOND_ACCEUIL            ;
 SDL_Texture*     TEXTURE_FOND_PARTIE             ;
+SDL_Texture*     TEXTURE_FOND_ARENE              ;
+SDL_Texture*     TEXTURE_BORD_ARENE              ;
 SDL_Texture*     TEXTURE_TETE_RIGHT              ;
+SDL_Texture*     TEXTURE_CORPS_SERPENT            ;
 SDL_Texture*     TEXTURE_FOND_JEU                ;
 SDL_Texture*     TEXTURE_FOND_PARAMETRAGE        ;
+
+int NIVEAU_JEU = DIFFICULTE_FACILE;
+int MODE_DALTONIEN = 0;

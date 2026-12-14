@@ -31,8 +31,14 @@ extern type_ZoneTexte texteAccueil           ;
 
 extern SDL_Texture*     TEXTURE_FOND_ACCEUIL            ;
 extern SDL_Texture*     TEXTURE_FOND_PARTIE             ;
+extern SDL_Texture*     TEXTURE_BORD_ARENE              ;
+extern SDL_Texture*     TEXTURE_FOND_ARENE               ;
 extern SDL_Texture*     TEXTURE_TETE_RIGHT              ;
+extern SDL_Texture*     TEXTURE_CORPS_SERPENT            ;
 extern SDL_Texture*     TEXTURE_FOND_JEU            ;
 extern SDL_Texture*     TEXTURE_FOND_PARAMETRAGE            ;
+
+extern int NIVEAU_JEU;
+extern int MODE_DALTONIEN;
 
 #endif // COULEURS_H_INCLUDED

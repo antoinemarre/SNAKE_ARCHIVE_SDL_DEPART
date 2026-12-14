@@ -69,7 +69,8 @@ objet/macos/GestionJeu.o: \
   /opt/homebrew/Cellar/sdl3_image/3.4.10/include/SDL3_image/SDL_image.h \
   Bibliotheque_header/OutilsZoneTexte.h \
   Bibliotheque_header/OutilsBouton.h Bibliotheque_header/OutilsCouleur.h \
-  Bibliotheque_header/OutilsEvenement.h InitialisationJeu.h GestionJeu.h
+  Bibliotheque_header/OutilsEvenement.h InitialisationJeu.h \
+  InitialisationTexture.h GestionJeu.h
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/SDKSettings.json:
 /opt/homebrew/include/SDL3/SDL.h:
 /opt/homebrew/include/SDL3/SDL_stdinc.h:
@@ -146,4 +147,5 @@ Bibliotheque_header/OutilsBouton.h:
 Bibliotheque_header/OutilsCouleur.h:
 Bibliotheque_header/OutilsEvenement.h:
 InitialisationJeu.h:
+InitialisationTexture.h:
 GestionJeu.h:

@@ -26,7 +26,6 @@ enum {
 //==================================================
 
 enum {
-
     JEU_OFF,
     JEU_INITIALISATION,
     JEU_NOM_JOUEUR,
@@ -36,6 +35,12 @@ enum {
 
 
 } ;
+
+enum {
+    DIFFICULTE_FACILE,
+    DIFFICULTE_INTERMEDIAIRE,
+    DIFFICULTE_HARDCORE
+};
 
 //==================================================
 // Valeurs possibles pour les directions clavier

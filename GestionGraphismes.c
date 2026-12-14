@@ -28,17 +28,9 @@ void SP_Dessiner_Menu_Accueil() {
 
     SP_Dessiner_Texture(TEXTURE_FOND_ACCEUIL,0,0,FENETRE_LARGEUR,FENETRE_HAUTEUR);
 
-    // Dessin des boutons
-
-    SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[0]) ;
-    SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[1]) ;
-    SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[2]) ;
-    SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[3]) ;
-
-    // Dessin des zones de texte
-
-    SP_Dessiner_Zone_Texte(texteAccueil,"Bienvenu dans GEM SNAKE",BLANC) ;
-
+    for (int i = 0; i < 4; i++) {
+        SDL_RenderTexture(renderer, ListeBouton_Menu_Accueil[i].textTexture,NULL, &ListeBouton_Menu_Accueil[i].textRect);
+    }
 
 }
 
@@ -55,21 +47,6 @@ void SP_Dessiner_Menu_Jeu() {
 
 
 }
-void SP_Dessiner_Menu_Skin() {
-
-
-    // Dessin des textures
-
-    SP_Dessiner_Texture(TEXTURE_FOND_JEU,0,0,FENETRE_LARGEUR,FENETRE_HAUTEUR);
-
-    // Bouton de retour vers le menu
-
-    SP_Dessiner_Bouton_Retour_Menu();
-
-
-}
-
-
 //////////////////////////////////////////////////////////////////////////////////
 // Gestion des graphismes selon l'tat du menu
 //////////////////////////////////////////////////////////////////////////////////
@@ -81,8 +58,11 @@ void SP_Gestion_Graphismes (int etatMenu)
         SP_Dessiner_Menu_Accueil();
     else if ( etatMenu == MENU_PARAMETRAGE )
         SP_Dessiner_Menu_Parametrage();
-     else if ( etatMenu == MENU_JEU )
+     else if ( etatMenu == MENU_JEU ){
          affichage_partie();
+         affichage_arene();
+         SP_Dessiner_Bouton_Retour_Menu();
+     }
      else if ( etatMenu == MENU_SKIN )
         SP_Dessiner_Menu_Skin();
 
