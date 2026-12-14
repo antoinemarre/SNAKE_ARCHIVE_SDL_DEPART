@@ -81,6 +81,10 @@ int main(int argc, char *argv[]) {
 
         while ( SP_surveillance_Evenement(&e) !=0  )
         {
+                if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+                    !SDL_ConvertEventToRenderCoordinates(renderer, &e)) {
+                    printf("Erreur de conversion du clic : %s\n", SDL_GetError());
+                }
 
                 if (etatMenu == MENU_ACCEUIL) {
                     SP_Gestion_Evenements_Menu_Accueil(e, &etatMenu);
