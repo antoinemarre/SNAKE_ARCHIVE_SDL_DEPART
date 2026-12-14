@@ -69,7 +69,8 @@ objet/macos/main.o: main.c /opt/homebrew/include/SDL3/SDL.h \
   Bibliotheque_header/OutilsEvenement.h \
   Bibliotheque_header/OutilsCouleur.h InitialisationJeu.h \
   GestionMenuAccueil.h GestionMenuParametrage.h GestionJeu.h \
-  GestionSkin.h GestionGraphismes.h InitialisationTexture.h
+  GestionSons.h GestionSkin.h GestionGraphismes.h \
+  InitialisationTexture.h
 
 /opt/homebrew/include/SDL3/SDL.h:
 
@@ -224,6 +225,8 @@ GestionMenuAccueil.h:
 GestionMenuParametrage.h:
 
 GestionJeu.h:
+
+GestionSons.h:
 
 GestionSkin.h:
 

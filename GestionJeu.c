@@ -1,5 +1,4 @@
 #include <SDL3/SDL.h>
-#include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_ttf/SDL_ttf.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +12,8 @@
 #include "Bibliotheque_header/OutilsEvenement.h"
 #include "Bibliotheque_header/OutilsCouleur.h"
 #include "GestionJeu.h"
+#include "GestionFrank.h"
+#include "GestionSons.h"
 #include "GestionSkin.h"
 #define LONGUEUR_MAX_SERPENT (NOMBRE_CELLULE_LARGEUR * NOMBRE_CELLULE_HAUTEUR * TAILLE_CELLULE / TAILLE_PAS)
 static type_Bouton boutonRetour;
@@ -37,85 +38,10 @@ static int gemmeVisible = 0;
 static SDL_Texture* texturePomme;
 static SDL_Texture* textureGemme;
 static SDL_Texture* textureGameOver;
-static MIX_Mixer* mixerSons;
-static MIX_Audio* sonPomme;
-static MIX_Audio* sonGemme;
-static MIX_Audio* sonMort;
-static int initialisationSonsTentee = 0;
-static int numeroSonPommeCharge = 0;
-static int numeroSonGemmeCharge = 0;
-static int chargementSonMortTente = 0;
 static TTF_Font* policeScore;
 static type_Bouton boutonRejouer;
 static int boutonRejouerInitialise = 0;
 static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu);
-static void SP_Initialiser_Sons(void) {
-    if (!initialisationSonsTentee) {
-        initialisationSonsTentee = 1;
-        if (!MIX_Init()) {
-            printf("Impossible d'initialiser SDL_mixer : %s\n", SDL_GetError());
-            return;
-        }
-        mixerSons = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
-        if (mixerSons == NULL) {
-            printf("Impossible de créer le lecteur audio : %s\n", SDL_GetError());
-            MIX_Quit();
-            return;
-        }
-    }
-    if (mixerSons == NULL) {
-        return;
-    }
-    if (numeroSonPommeCharge != NUMERO_SON_POMME || sonPomme == NULL) {
-        char chemin[80];
-        snprintf(chemin, sizeof(chemin), "sons/son_pomme_%d.mp3", NUMERO_SON_POMME);
-        MIX_Audio* nouveauSon = MIX_LoadAudio(mixerSons, chemin, true);
-        if (nouveauSon != NULL) {
-            if (sonPomme != NULL) {
-                MIX_DestroyAudio(sonPomme);
-            }
-            sonPomme = nouveauSon;
-            numeroSonPommeCharge = NUMERO_SON_POMME;
-        } else {
-            printf("Impossible de charger %s : %s\n", chemin, SDL_GetError());
-        }
-    }
-    if (numeroSonGemmeCharge != NUMERO_SON_GEMME || sonGemme == NULL) {
-        char chemin[80];
-        snprintf(chemin, sizeof(chemin), "sons/son_gemme_%d.mp3", NUMERO_SON_GEMME);
-        MIX_Audio* nouveauSon = MIX_LoadAudio(mixerSons, chemin, true);
-        if (nouveauSon != NULL) {
-            if (sonGemme != NULL) {
-                MIX_DestroyAudio(sonGemme);
-            }
-            sonGemme = nouveauSon;
-            numeroSonGemmeCharge = NUMERO_SON_GEMME;
-        } else {
-            printf("Impossible de charger %s : %s\n", chemin, SDL_GetError());
-        }
-    }
-    if (!chargementSonMortTente) {
-        chargementSonMortTente = 1;
-        sonMort = MIX_LoadAudio(mixerSons, "sons/rickroll.mp3", true);
-        if (sonMort == NULL) {
-            printf("Impossible de charger sons/rickroll.mp3 : %s\n", SDL_GetError());
-        }
-    }
-}
-static void SP_Jouer_Son(MIX_Audio* son) {
-    if (son != NULL && !MIX_PlayAudio(mixerSons, son)) {
-        printf("Impossible de jouer le son : %s\n", SDL_GetError());
-    }
-}
-void SP_Fermer_Sons(void) {
-    if (mixerSons != NULL) {
-        MIX_Quit();
-        mixerSons = NULL;
-        sonPomme = NULL;
-        sonGemme = NULL;
-        sonMort = NULL;
-    }
-}
 static void SP_Initialiser_Corps(void) {
     for (int i = 0; i < LONGUEUR_MAX_SERPENT; i++) {
         corpsX[i] = serpentX;
@@ -235,6 +161,7 @@ static void SP_Sauvegarder_Gemmes(void) {
 void SP_Demarrer_Nouvelle_Partie(void) {
     SP_Initialiser_Score();
     SP_Initialiser_Sons();
+    SP_Initialiser_Frank();
     scoreActuel = 0;
     pommesMangees = 0;
     gemmeVisible = 0;
@@ -265,7 +192,7 @@ static void SP_Verifier_Collisions_Score(void) {
         serpentX + TAILLE_CELLULE > pommeX &&
         serpentY < pommeY + TAILLE_CELLULE &&
         serpentY + TAILLE_CELLULE > pommeY) {
-        SP_Jouer_Son(sonPomme);
+        SP_Jouer_Son_Pomme();
         SP_Compter_Score(100);
         taille_corps++;
         pommesMangees++;
@@ -280,12 +207,22 @@ static void SP_Verifier_Collisions_Score(void) {
                serpentY < gemmeY + TAILLE_CELLULE &&
                serpentY + TAILLE_CELLULE > gemmeY &&
                gemmeVisible) {
-        SP_Jouer_Son(sonGemme);
+        SP_Jouer_Son_Gemme();
         SP_Compter_Score(200);
         gemmesDetenues++;
         SP_Sauvegarder_Gemmes();
         gemmeVisible = 0;
     }
+}
+static void SP_Demarrer_Game_Over(int* etatMenu) {
+    SP_Arreter_Frank();
+    if (textureGameOver != NULL) {
+        SDL_DestroyTexture(textureGameOver);
+    }
+    textureGameOver = SP_Creation_Texture_Depuis_Image(
+        "ecran_game_over_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
+    SP_Jouer_Son_Mort();
+    *etatMenu = MENU_GAME_OVER;
 }
 static int SP_Verifier_Collision_Bord(int* etatMenu) {
     int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
@@ -302,13 +239,7 @@ static int SP_Verifier_Collision_Bord(int* etatMenu) {
         collision = serpentX == corpsX[i] && serpentY == corpsY[i];
     }
     if (collision) {
-        if (textureGameOver != NULL) {
-            SDL_DestroyTexture(textureGameOver);
-        }
-        textureGameOver = SP_Creation_Texture_Depuis_Image(
-            "ecran_game_over_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
-        SP_Jouer_Son(sonMort);
-        *etatMenu = MENU_GAME_OVER;
+        SP_Demarrer_Game_Over(etatMenu);
         return 1;
     }
     return 0;
@@ -338,6 +269,7 @@ static void SP_Dessiner_Score(void) {
 void gestion_jeu(SDL_Event event, int* etatMenu) {
     SP_Gestion_Bouton_Retour(event, etatMenu);
     if (*etatMenu != MENU_JEU) {
+        SP_Arreter_Frank();
         return;
     }
     int touche_appuyee = SP_Gestion_Clavier(event);
@@ -419,11 +351,15 @@ void dessiner_tete(int difficulte, int* etatMenu) {
         return;
     }
     SP_Verifier_Collisions_Score();
-    SP_Dessiner_Score();
     int nombre_points_corps = taille_corps * (TAILLE_CELLULE / TAILLE_PAS);
     if (nombre_points_corps > LONGUEUR_MAX_SERPENT) {
         nombre_points_corps = LONGUEUR_MAX_SERPENT;
     }
+    if (SP_Gerer_Frank(pommesMangees, serpentX, serpentY)) {
+        SP_Demarrer_Game_Over(etatMenu);
+        return;
+    }
+    SP_Dessiner_Score();
     for (int i = 0; i < nombre_points_corps; i++) {
         int corpsDessineX = corpsX[i] + (TAILLE_CELLULE - TAILLE_CORPS) / 2;
         int corpsDessineY = corpsY[i] + (TAILLE_CELLULE - TAILLE_CORPS) / 2;
@@ -444,6 +380,7 @@ void dessiner_tete(int difficulte, int* etatMenu) {
         SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, serpentX - decalage_tete,
                             serpentY - decalage_tete, TAILLE_TETE, TAILLE_TETE);
     }
+    SP_Dessiner_Frank();
 }
 static SDL_FRect SP_Rectangle_Bouton_Retour(void) {
     return (SDL_FRect){20.0f, 20.0f, 160.0f, 50.0f};

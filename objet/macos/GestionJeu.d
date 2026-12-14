@@ -58,7 +58,6 @@ objet/macos/GestionJeu.o: GestionJeu.c /opt/homebrew/include/SDL3/SDL.h \
   /opt/homebrew/include/SDL3/SDL_tray.h \
   /opt/homebrew/include/SDL3/SDL_version.h \
   /opt/homebrew/include/SDL3/SDL_oldnames.h \
-  /opt/homebrew/include/SDL3_mixer/SDL_mixer.h \
   /opt/homebrew/Cellar/sdl3_ttf/3.2.2/include/SDL3_ttf/SDL_ttf.h \
   ConfigurationJeu.h MesTypes.h VariablesGlobales.h \
   Bibliotheque_header/TypeBoiteSaisie.h Bibliotheque_header/TypeBouton.h \
@@ -66,7 +65,8 @@ objet/macos/GestionJeu.o: GestionJeu.c /opt/homebrew/include/SDL3/SDL.h \
   Bibliotheque_header/OutilsDessin.h \
   /opt/homebrew/Cellar/sdl3_image/3.4.10/include/SDL3_image/SDL_image.h \
   Bibliotheque_header/OutilsEvenement.h \
-  Bibliotheque_header/OutilsCouleur.h GestionJeu.h GestionSkin.h
+  Bibliotheque_header/OutilsCouleur.h GestionJeu.h GestionFrank.h \
+  GestionSons.h GestionSkin.h
 
 /opt/homebrew/include/SDL3/SDL.h:
 
@@ -188,8 +188,6 @@ objet/macos/GestionJeu.o: GestionJeu.c /opt/homebrew/include/SDL3/SDL.h \
 
 /opt/homebrew/include/SDL3/SDL_oldnames.h:
 
-/opt/homebrew/include/SDL3_mixer/SDL_mixer.h:
-
 /opt/homebrew/Cellar/sdl3_ttf/3.2.2/include/SDL3_ttf/SDL_ttf.h:
 
 ConfigurationJeu.h:
@@ -215,5 +213,9 @@ Bibliotheque_header/OutilsEvenement.h:
 Bibliotheque_header/OutilsCouleur.h:
 
 GestionJeu.h:
+
+GestionFrank.h:
+
+GestionSons.h:
 
 GestionSkin.h:

@@ -48,6 +48,7 @@
 #include "GestionMenuAccueil.h"
 #include "GestionMenuParametrage.h"
 #include "GestionJeu.h"
+#include "GestionSons.h"
 #include "GestionSkin.h"
 #include "GestionGraphismes.h"
 #include "InitialisationTexture.h"
