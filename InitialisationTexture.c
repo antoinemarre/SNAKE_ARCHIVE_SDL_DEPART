@@ -31,5 +31,8 @@ TEXTURE_FOND_PARTIE = SP_Creation_Texture_Depuis_Image("fond_partie.png",FENETRE
 
 void SP_Texture_Tete_Right(void) {
 
+TEXTURE_TETE_UP = SP_Creation_Texture_Depuis_Image("TETE_UP_VERT.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
+TEXTURE_TETE_DOWN = SP_Creation_Texture_Depuis_Image("TETE_DOWN_VERT.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
+TEXTURE_TETE_LEFT = SP_Creation_Texture_Depuis_Image("TETE_LEFT_VERT.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
 TEXTURE_TETE_RIGHT = SP_Creation_Texture_Depuis_Image("TETE_RIGHT_VERT.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
 }

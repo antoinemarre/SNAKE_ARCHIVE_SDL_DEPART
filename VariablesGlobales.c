@@ -30,4 +30,7 @@ type_ZoneTexte texteAccueil ;
 
 SDL_Texture*     TEXTURE_FOND_ACCEUIL            ;
 SDL_Texture*     TEXTURE_FOND_PARTIE             ;
+SDL_Texture*     TEXTURE_TETE_UP                ;
+SDL_Texture*     TEXTURE_TETE_DOWN              ;
+SDL_Texture*     TEXTURE_TETE_LEFT              ;
 SDL_Texture*     TEXTURE_TETE_RIGHT              ;
