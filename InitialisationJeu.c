@@ -17,17 +17,11 @@
 #include "GestionJeu.h"
 
 
-void affichage_partie(void){
-    SP_Dessiner_Texture(TEXTURE_FOND_PARTIE, 0, 0, FENETRE_LARGEUR, FENETRE_HAUTEUR);
-}
-
 void affichage_arene(){
     SP_Texture_Arene();
     int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
     int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
-
     SP_Dessiner_Texture(TEXTURE_FOND_ARENE, origineX, origineY,
                         STADE_LARGEUR, STADE_HAUTEUR);
     SP_Texture_Bord_Arene();
 }
-

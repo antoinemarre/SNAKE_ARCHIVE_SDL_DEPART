@@ -20,7 +20,7 @@
 void SP_Initialisation_Textures(void)
 {
 
-    TEXTURE_FOND_ACCEUIL = SP_Creation_Texture_Depuis_Image("arriere_plan_menu.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
+    TEXTURE_FOND_ACCEUIL = SP_Creation_Texture_Depuis_Image("arriere_plan_menu_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
     SP_Texture_partie();
     SP_Texture_Tete_Right();
 }
@@ -40,7 +40,7 @@ void SP_Texture_Tete_Right(void)
     TEXTURE_TETE_RIGHT = SP_Creation_Texture_Depuis_Image("TETE_RIGHT_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
     TEXTURE_CORPS_SERPENT = SP_Creation_Texture_Depuis_Image("CORPS_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
     TEXTURE_FOND_JEU = SP_Creation_Texture_Depuis_Image("fond_jeu_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
-    TEXTURE_FOND_PARAMETRAGE = SP_Creation_Texture_Depuis_Image("arriere_plan_menu.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
+    TEXTURE_FOND_PARAMETRAGE = SP_Creation_Texture_Depuis_Image("arriere_plan_menu_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
 }
 
 void SP_Texture_Arene(void)

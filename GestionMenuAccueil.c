@@ -23,7 +23,7 @@ void SP_Structure_Menu_Accueil()
 {
     float largeurBouton = FENETRE_LARGEUR / 2;
     float xBouton = (FENETRE_LARGEUR - largeurBouton) / 2;
-    float yBouton = FENETRE_HAUTEUR / 2 - 170;
+    float yBouton = FENETRE_HAUTEUR / 2 - 130;
 
     SP_Creation_Bouton(ListeBouton_Menu_Accueil, "arial_bold", 48, xBouton, yBouton, largeurBouton, 70, "JOUER", BLANC, BLANC);
     SP_Creation_Bouton(ListeBouton_Menu_Accueil + 1, "arial_bold", 48, xBouton, yBouton + 85, largeurBouton, 70, "SKIN", BLANC, BLANC);

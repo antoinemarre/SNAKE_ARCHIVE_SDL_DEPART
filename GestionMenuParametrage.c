@@ -127,8 +127,6 @@ void SP_Structure_Menu_Parametrage(void) {
 
 void SP_Dessiner_Menu_Parametrage(void) {
     SP_Initialiser_Choix_Sons();
-    SP_Dessiner_Texture(TEXTURE_FOND_PARAMETRAGE, 0, 0,
-                        FENETRE_LARGEUR, FENETRE_HAUTEUR);
 
     for (int i = 0; i < 3; i++) {
         boutonsDifficulte[i].backGroundColor = (i == NIVEAU_JEU)
