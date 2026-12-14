@@ -36,17 +36,7 @@ void SP_Dessiner_Menu_Accueil() {
 }
 
 void SP_Dessiner_Menu_Jeu() {
-
-
-    // Dessin des textures
-
-    SP_Dessiner_Texture(TEXTURE_FOND_JEU,0,0,FENETRE_LARGEUR,FENETRE_HAUTEUR);
-
-    // Bouton de retour vers le menu
-
     SP_Dessiner_Bouton_Retour_Menu();
-
-
 }
 //////////////////////////////////////////////////////////////////////////////////
 // Gestion des graphismes selon l'tat du menu
@@ -60,7 +50,6 @@ void SP_Gestion_Graphismes (int* etatMenu)
     else if ( *etatMenu == MENU_PARAMETRAGE )
         SP_Dessiner_Menu_Parametrage();
      else if ( *etatMenu == MENU_JEU ){
-         affichage_partie();
          affichage_arene();
          dessiner_tete(NIVEAU_JEU, etatMenu);
          if (*etatMenu == MENU_JEU) {

@@ -114,20 +114,20 @@ static void SP_Dessiner_Texte_Skin(const char* texte, int x, int y) {
 }
 void SP_Dessiner_Menu_Skin(void) {
     SP_Initialiser_Menu_Skin();
-    SP_Dessiner_Texture(TEXTURE_FOND_PARAMETRAGE, 0, 0,FENETRE_LARGEUR, FENETRE_HAUTEUR);
     SP_Dessiner_Bouton_Retour_Menu();
+    int decalageX = FENETRE_LARGEUR / 2 - 325;
     for (int i = 0; i < 5; i++) {
         int y = 110 + i * 130;
-        SP_Dessiner_Texte_Skin(titresSkin[i], 130, y + 24);
-        SP_Dessiner_Texte_Skin("<", 230, y + 20);
+        SP_Dessiner_Texte_Skin(titresSkin[i], 130 + decalageX, y + 24);
+        SP_Dessiner_Texte_Skin("<", 230 + decalageX, y + 20);
         if (*texturesSkin[i] != NULL) {
-            SP_Dessiner_Texture(*texturesSkin[i], 270, y, 80, 80);
+            SP_Dessiner_Texture(*texturesSkin[i], 270 + decalageX, y, 80, 80);
         }
-        SP_Dessiner_Texte_Skin(">", 360, y + 20);
+        SP_Dessiner_Texte_Skin(">", 360 + decalageX, y + 20);
         char numero[16];
         snprintf(numero, sizeof(numero), "%d sur %d",
                  numeroSkin[i], SP_Maximum_Skin(i));
-        SP_Dessiner_Texte_Skin(numero, 405, y + 24);
+        SP_Dessiner_Texte_Skin(numero, 405 + decalageX, y + 24);
     }
 }
 static void SP_Choisir_Skin(int element, int direction) {
@@ -180,12 +180,13 @@ void SP_Gestion_Evenements_Menu_Skin(SDL_Event evenement, int* etatMenu) {
         return;
     }
     SP_Initialiser_Menu_Skin();
+    int decalageX = FENETRE_LARGEUR / 2 - 325;
     for (int i = 0; i < 5; i++) {
         int y = 110 + i * 130;
-        if (evenement.button.x >= 220 && evenement.button.x <= 260 &&
+        if (evenement.button.x >= 220 + decalageX && evenement.button.x <= 260 + decalageX &&
             evenement.button.y >= y && evenement.button.y <= y + 80) {
             SP_Choisir_Skin(i, -1);
-        } else if (evenement.button.x >= 350 && evenement.button.x <= 390 &&
+        } else if (evenement.button.x >= 350 + decalageX && evenement.button.x <= 390 + decalageX &&
                    evenement.button.y >= y && evenement.button.y <= y + 80) {
             SP_Choisir_Skin(i, 1);
         }
