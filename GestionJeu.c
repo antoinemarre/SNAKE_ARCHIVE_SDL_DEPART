@@ -20,15 +20,21 @@
 #include "InitialisationJeu.h"
 #include "GestionJeu.h"
 
-// int touche_appuyée = -1;
-// void gestion_partie(SDL_Event event) {
-//     touche_appuyée = SP_Gestion_Clavier(event);
-//     if (touche_appuyée != -1) {
-//         switch (touche_appuyée) {
-//             case SDLK_UP :
+void avancer_serpent (int direction) {
+    // direction : 0 = haut, 1 = droite, 2 = bas, 3 = gauche
+    
 
-//         }
+}
+
+int touche_appuyée = -1;
+void gestion_partie(SDL_Event event) {
+    touche_appuyée = SP_Gestion_Clavier(event);
+    if (touche_appuyée != -1) {
+        switch (touche_appuyée) {
+            case SDLK_UP :
+
+        }
 
 
-//     }
-// }
+    }
+}
