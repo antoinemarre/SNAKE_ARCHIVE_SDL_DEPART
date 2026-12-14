@@ -49,6 +49,7 @@ SRCS := main.c \
         VariablesGlobales.c \
         GestionSons.c \
         GestionFrank.c \
+        GestionGemmes.c \
         GestionJeu.c \
         GestionSkin.c \
         GestionGraphismes.c \

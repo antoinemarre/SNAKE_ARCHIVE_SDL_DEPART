@@ -100,6 +100,7 @@ int main(int argc, char *argv[]) {
                  }
 
         }
+        SP_Mettre_A_Jour_Jeu(NIVEAU_JEU, &etatMenu);
         SP_Nettoyer_Ecran(NOIR) ;
 
         SP_Gestion_Graphismes(&etatMenu);

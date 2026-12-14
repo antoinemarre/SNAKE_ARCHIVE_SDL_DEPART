@@ -51,7 +51,7 @@ void SP_Gestion_Graphismes (int* etatMenu)
         SP_Dessiner_Menu_Parametrage();
      else if ( *etatMenu == MENU_JEU ){
          affichage_arene();
-         dessiner_tete(NIVEAU_JEU, etatMenu);
+         dessiner_tete();
          if (*etatMenu == MENU_JEU) {
              SP_Dessiner_Bouton_Retour_Menu();
          }
