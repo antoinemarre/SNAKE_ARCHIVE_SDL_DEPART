@@ -10,7 +10,7 @@
 #include "MesTypes.h"
 
 static const char* nomsSkin[4] = {
-    "TETE_LEFT_VERT", "SERPENT", "bord_arene", "jungle"
+    "TETE_UP", "CORPS", "bord_arene", "jungle"
 };
 static const char* titresSkin[4] = {
     "TETE", "CORPS", "BORD ARENE", "FOND ARENE"
@@ -18,6 +18,13 @@ static const char* titresSkin[4] = {
 static int numeroSkin[4] = {1, 1, 1, 1};
 static SDL_Texture** texturesSkin[4];
 static int menuSkinInitialise = 0;
+static const char* orientationsTete[4] = {
+    "TETE_UP", "TETE_DOWN", "TETE_LEFT", "TETE_RIGHT"
+};
+static SDL_Texture** texturesTete[4] = {
+    &TEXTURE_TETE_UP, &TEXTURE_TETE_DOWN,
+    &TEXTURE_TETE_LEFT, &TEXTURE_TETE_RIGHT
+};
 
 /* Charge l'image correspondant à un élément et un numéro de skin. */
 static SDL_Texture* SP_Charger_Skin(int element, int numero) {
@@ -41,6 +48,39 @@ static SDL_Texture* SP_Charger_Skin(int element, int numero) {
 
     int taille = (element == 3) ? STADE_LARGEUR : TAILLE_CELLULE;
     return SP_Creation_Texture_Depuis_Image(nomImage, taille, taille);
+}
+
+/* Charge les quatre orientations de tête avec le même numéro de skin. */
+static int SP_Charger_Orientations_Tete(int numero, SDL_Texture* nouvellesTextures[4]) {
+    for (int i = 0; i < 4; i++) {
+        char nomImage[80];
+        char chemin[100];
+        snprintf(nomImage, sizeof(nomImage), "%s_%d.png", orientationsTete[i], numero);
+        snprintf(chemin, sizeof(chemin), "images/%s", nomImage);
+
+        FILE* fichier = fopen(chemin, "rb");
+        if (fichier == NULL) {
+            printf("Image de skin introuvable : %s\n", chemin);
+            for (int j = 0; j < i; j++) {
+                SDL_DestroyTexture(nouvellesTextures[j]);
+                nouvellesTextures[j] = NULL;
+            }
+            return 0;
+        }
+        fclose(fichier);
+
+        nouvellesTextures[i] = SP_Creation_Texture_Depuis_Image(
+            nomImage, TAILLE_CELLULE, TAILLE_CELLULE);
+        if (nouvellesTextures[i] == NULL) {
+            for (int j = 0; j < i; j++) {
+                SDL_DestroyTexture(nouvellesTextures[j]);
+                nouvellesTextures[j] = NULL;
+            }
+            return 0;
+        }
+    }
+
+    return 1;
 }
 
 /* Prépare les textures qui seront changées par le menu des skins. */
@@ -96,6 +136,20 @@ static void SP_Choisir_Skin(int element, int direction) {
     int nouveauNumero = numeroSkin[element] + direction;
     if (nouveauNumero < 1) nouveauNumero = 20;
     if (nouveauNumero > 20) nouveauNumero = 1;
+
+    if (element == 0) {
+        SDL_Texture* nouvellesTextures[4] = {NULL, NULL, NULL, NULL};
+        if (!SP_Charger_Orientations_Tete(nouveauNumero, nouvellesTextures)) {
+            return;
+        }
+
+        for (int i = 0; i < 4; i++) {
+            SDL_DestroyTexture(*texturesTete[i]);
+            *texturesTete[i] = nouvellesTextures[i];
+        }
+        numeroSkin[element] = nouveauNumero;
+        return;
+    }
 
     SDL_Texture* nouvelleTexture = SP_Charger_Skin(element, nouveauNumero);
     if (nouvelleTexture == NULL) {
