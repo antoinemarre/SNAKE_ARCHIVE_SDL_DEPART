@@ -369,7 +369,7 @@ void dessiner_tete(int difficulte, int* etatMenu) {
         SP_Dessiner_Texture(TEXTURE_TETE_LEFT, serpentX - decalage_tete,
                             serpentY - decalage_tete, TAILLE_TETE, TAILLE_TETE);
     } else {
-        SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, serpentX, serpentY, TAILLE_CELLULE, TAILLE_CELLULE);
+        SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, serpentX, serpentY, TAILLE_TETE, TAILLE_TETE);
     }
 }
 static SDL_FRect SP_Rectangle_Bouton_Retour(void) {
@@ -415,12 +415,17 @@ void SP_Dessiner_Ecran_Game_Over(void) {
         float hauteur = 55.0f;
         SP_Creation_Bouton(&boutonRejouer, "arial_bold", 24,
                            (FENETRE_LARGEUR - largeur) / 2,
-                           FENETRE_HAUTEUR - 100.0f,
+                           FENETRE_HAUTEUR - 200.0f,
                            largeur, hauteur, "REJOUER", NOIR, BLANC);
         boutonRejouerInitialise = 1;
     }
 
     SP_Dessiner_Bouton(boutonRejouer);
+    char texteScore[64];
+    snprintf(texteScore, sizeof(texteScore), "Score : %d", scoreActuel);
+    SP_Dessiner_Texte_Score(texteScore,
+                            FENETRE_LARGEUR / 2 - 60.0f,
+                            FENETRE_HAUTEUR / 4);
     SP_Dessiner_Texte_Score("Echap : menu principal",
                             FENETRE_LARGEUR / 2 - 100.0f,
                             FENETRE_HAUTEUR - 35.0f);
