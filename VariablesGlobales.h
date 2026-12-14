@@ -43,6 +43,5 @@ extern SDL_Texture*     TEXTURE_FOND_PARAMETRAGE            ;
 
 extern int NIVEAU_JEU;
 extern int taille_corps;
-extern int MODE_DALTONIEN;
 
 #endif // COULEURS_H_INCLUDED

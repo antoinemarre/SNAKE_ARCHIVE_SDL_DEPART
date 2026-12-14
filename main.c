@@ -90,12 +90,14 @@ int main(int argc, char *argv[]) {
                     gestion_jeu(e, &etatMenu);
                 } else if (etatMenu == MENU_SKIN) {
                     SP_Gestion_Evenements_Menu_Skin(e, &etatMenu);
+                } else if (etatMenu == MENU_GAME_OVER) {
+                    SP_Gestion_Evenements_Game_Over(e, &etatMenu);
                  }
 
         }
         SP_Nettoyer_Ecran(NOIR) ;
 
-        SP_Gestion_Graphismes(etatMenu);
+        SP_Gestion_Graphismes(&etatMenu);
 
         Mise_A_jour_Fenetre() ;
 

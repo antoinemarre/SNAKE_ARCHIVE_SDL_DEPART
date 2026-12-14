@@ -42,4 +42,3 @@ SDL_Texture*     TEXTURE_FOND_PARAMETRAGE        ;
 
 int NIVEAU_JEU = DIFFICULTE_INTERMEDIAIRE;
 int taille_corps =2;
-int MODE_DALTONIEN = 0;
