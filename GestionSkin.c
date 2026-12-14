@@ -29,7 +29,7 @@ static SDL_Texture** texturesTete[4] = {
 
 /* Retourne le nombre maximal de variantes pour chaque élément. */
 static int SP_Maximum_Skin(int element) {
-    return (element < 2) ? 10 : (element == 2 ? 5 : 2);
+    return (element < 2) ? 5 : 3;
 }
 
 /* Charge l'image correspondant à un élément et un numéro de skin. */
