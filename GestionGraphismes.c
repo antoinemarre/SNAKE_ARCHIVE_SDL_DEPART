@@ -15,6 +15,7 @@
 
 #include "GestionMenuParametrage.h"
 #include "GestionJeu.h"
+#include "GestionSkin.h"
 #include "GestionGraphismes.h"
 
 

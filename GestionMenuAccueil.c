@@ -48,6 +48,7 @@ void SP_Gestion_Evenements_Menu_Accueil(SDL_Event e, int *p_etatMenu)
     {
 
         // printf("Tu viens d'appuyer sur Jouer \n") ;
+        SP_Demarrer_Nouvelle_Partie();
         *p_etatMenu = MENU_JEU;
     }
 

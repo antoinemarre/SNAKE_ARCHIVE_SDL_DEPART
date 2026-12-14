@@ -38,6 +38,7 @@ endif
 SRCS := main.c \
         VariablesGlobales.c \
         GestionJeu.c \
+        GestionSkin.c \
         GestionGraphismes.c \
         GestionMenuAccueil.c \
         GestionMenuParametrage.c \

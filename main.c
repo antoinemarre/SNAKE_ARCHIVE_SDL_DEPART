@@ -48,6 +48,7 @@
 #include "GestionMenuAccueil.h"
 #include "GestionMenuParametrage.h"
 #include "GestionJeu.h"
+#include "GestionSkin.h"
 #include "GestionGraphismes.h"
 #include "InitialisationTexture.h"
 
@@ -86,7 +87,7 @@ int main(int argc, char *argv[]) {
                 } else if (etatMenu == MENU_PARAMETRAGE) {
                     SP_Gestion_Evenements_Menu_Parametrage(e, &etatMenu);
                 } else if (etatMenu == MENU_JEU) {
-                    gestion_jeu(e);
+                    gestion_jeu(e, &etatMenu);
                 } else if (etatMenu == MENU_SKIN) {
                     SP_Gestion_Evenements_Menu_Skin(e, &etatMenu);
                  }
