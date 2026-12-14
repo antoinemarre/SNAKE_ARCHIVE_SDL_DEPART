@@ -1,33 +1,146 @@
-#include <math.h>
 #include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <string.h>
 
 #include "ConfigurationJeu.h"
 #include "MesTypes.h"
 #include "VariablesGlobales.h"
 
-#include "Bibliotheque_header/TypeBoiteSaisie.h"
-#include "Bibliotheque_header/OutilsBoiteSaisie.h"
 #include "Bibliotheque_header/OutilsDessin.h"
-#include "Bibliotheque_header/OutilsZoneTexte.h"
-#include "Bibliotheque_header/OutilsBouton.h"
-#include "Bibliotheque_header/OutilsCouleur.h"
 #include "Bibliotheque_header/OutilsEvenement.h"
 
-#include "InitialisationJeu.h"
-#include "InitialisationTexture.h"
 #include "GestionJeu.h"
 
 static Direction direction_actuelle = RIGHT;
 static int position_largeur = FENETRE_LARGEUR / 2;
 static int position_hauteur = FENETRE_HAUTEUR / 2;
 static Uint32 temps_precedent = 0;
+static int scoreActuel = 0;
+static int meilleurScore = 0;
+static int scoreInitialise = 0;
+static int pommeX;
+static int pommeY;
+static int gemmeX;
+static int gemmeY;
+static SDL_Texture* texturePomme;
+static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu);
 
-void gestion_jeu(SDL_Event event) {
+/* Place la pomme et la gemme sur des cases libres de l'arène. */
+static void SP_Placer_Objets(void) {
+    int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
+
+    do {
+        pommeX = TAILLE_CELLULE + rand() % (NOMBRE_CELLULE_LARGEUR - 2) * TAILLE_CELLULE;
+        pommeY = origineY + TAILLE_CELLULE +
+                 rand() % (NOMBRE_CELLULE_HAUTEUR - 2) * TAILLE_CELLULE;
+    } while (position_largeur < pommeX + TAILLE_CELLULE &&
+             position_largeur + TAILLE_CELLULE > pommeX &&
+             position_hauteur < pommeY + TAILLE_CELLULE &&
+             position_hauteur + TAILLE_CELLULE > pommeY);
+
+    do {
+        gemmeX = TAILLE_CELLULE + rand() % (NOMBRE_CELLULE_LARGEUR - 2) * TAILLE_CELLULE;
+        gemmeY = origineY + TAILLE_CELLULE +
+                 rand() % (NOMBRE_CELLULE_HAUTEUR - 2) * TAILLE_CELLULE;
+    } while ((position_largeur < gemmeX + TAILLE_CELLULE &&
+              position_largeur + TAILLE_CELLULE > gemmeX &&
+              position_hauteur < gemmeY + TAILLE_CELLULE &&
+              position_hauteur + TAILLE_CELLULE > gemmeY) ||
+             (pommeX == gemmeX && pommeY == gemmeY));
+}
+
+/* Charge le record sauvegardé et l'image de la pomme une seule fois. */
+static void SP_Initialiser_Score(void) {
+    if (scoreInitialise) {
+        return;
+    }
+
+    FILE* fichier = fopen("meilleur_score.txt", "r");
+    if (fichier != NULL) {
+        if (fscanf(fichier, "%d", &meilleurScore) != 1) {
+            meilleurScore = 0;
+        }
+        fclose(fichier);
+    }
+
+    srand((unsigned int)time(NULL));
+    texturePomme = SP_Creation_Texture_Depuis_Image(
+        "Pomme_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
+    SP_Placer_Objets();
+    scoreInitialise = 1;
+}
+
+/* Recommence le score et replace la tête au début d'une nouvelle partie. */
+void SP_Demarrer_Nouvelle_Partie(void) {
+    SP_Initialiser_Score();
+    scoreActuel = 0;
+    position_largeur = STADE_LARGEUR / 2;
+    position_hauteur = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2 + STADE_HAUTEUR / 2;
+    direction_actuelle = RIGHT;
+    temps_precedent = 0;
+    SP_Placer_Objets();
+}
+
+/* Ajoute les points et sauvegarde le record quand il est dépassé. */
+static void SP_Compter_Score(int points) {
+    scoreActuel += points;
+
+    if (scoreActuel > meilleurScore) {
+        meilleurScore = scoreActuel;
+        FILE* fichier = fopen("meilleur_score.txt", "w");
+        if (fichier == NULL) {
+            printf("Impossible d'enregistrer le meilleur score.\n");
+            return;
+        }
+        fprintf(fichier, "%d\n", meilleurScore);
+        fclose(fichier);
+    }
+}
+
+/* Donne les points quand la tête touche la pomme ou la gemme. */
+static void SP_Verifier_Collisions_Score(void) {
+    if (position_largeur < pommeX + TAILLE_CELLULE &&
+        position_largeur + TAILLE_CELLULE > pommeX &&
+        position_hauteur < pommeY + TAILLE_CELLULE &&
+        position_hauteur + TAILLE_CELLULE > pommeY) {
+        SP_Compter_Score(100);
+        SP_Placer_Objets();
+    } else if (position_largeur < gemmeX + TAILLE_CELLULE &&
+               position_largeur + TAILLE_CELLULE > gemmeX &&
+               position_hauteur < gemmeY + TAILLE_CELLULE &&
+               position_hauteur + TAILLE_CELLULE > gemmeY) {
+        SP_Compter_Score(200);
+        SP_Placer_Objets();
+    }
+}
+
+/* Affiche les objets et les scores à chaque image de la partie. */
+static void SP_Dessiner_Score(void) {
+    char texte[64];
+
+    if (texturePomme != NULL) {
+        SP_Dessiner_Texture(texturePomme, pommeX, pommeY,
+                            TAILLE_CELLULE, TAILLE_CELLULE);
+    }
+
+    SDL_FRect gemme = {(float)gemmeX + 8, (float)gemmeY + 8, 24, 24};
+    SDL_SetRenderDrawColor(renderer, 0, 255, 180, 255);
+    SDL_RenderFillRect(renderer, &gemme);
+
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    snprintf(texte, sizeof(texte), "Score : %d", scoreActuel);
+    SDL_RenderDebugText(renderer, FENETRE_LARGEUR - 150, 8, texte);
+    snprintf(texte, sizeof(texte), "Record : %d", meilleurScore);
+    SDL_RenderDebugText(renderer, FENETRE_LARGEUR - 150, 24, texte);
+}
+
+void gestion_jeu(SDL_Event event, int* etatMenu) {
+    SP_Gestion_Bouton_Retour(event, etatMenu);
+    if (*etatMenu != MENU_JEU) {
+        return;
+    }
+
     int touche_appuyee = SP_Gestion_Clavier(event);
 
     if (touche_appuyee == -1) {
@@ -59,6 +172,7 @@ void gestion_jeu(SDL_Event event) {
 }
 
 void dessiner_tete(int difficulte) {
+    SP_Initialiser_Score();
     int intervalle = 50;
     int nombre_pas = 1;
     Uint32 temps_actuel = SDL_GetTicks();
@@ -95,6 +209,9 @@ void dessiner_tete(int difficulte) {
 
         temps_precedent = temps_actuel;
     }
+
+    SP_Verifier_Collisions_Score();
+    SP_Dessiner_Score();
 
     if (direction_actuelle == UP) {
         SP_Dessiner_Texture(TEXTURE_TETE_UP, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
@@ -136,120 +253,3 @@ static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu) {
 void SP_Gestion_Evenements_Menu_Jeu(SDL_Event evenement, int* etatMenu) {
     SP_Gestion_Bouton_Retour(evenement, etatMenu);
 }
-
-static const char* nomsSkin[4] = {
-    "TETE_LEFT_VERT", "SERPENT", "bord_arene", "jungle"
-};
-static const char* titresSkin[4] = {
-    "TETE", "CORPS", "BORD ARENE", "FOND ARENE"
-};
-static int numeroSkin[4] = {1, 1, 1, 1};
-static SDL_Texture** texturesSkin[4];
-static int menuSkinInitialise = 0;
-
-static SDL_Texture* SP_Charger_Skin(int element, int numero) {
-    char nomImage[80];
-    char chemin[100];
-    snprintf(nomImage, sizeof(nomImage), "%s_%d.png", nomsSkin[element], numero);
-    snprintf(chemin, sizeof(chemin), "images/%s", nomImage);
-
-    FILE* fichier = fopen(chemin, "rb");
-    if (fichier == NULL && numero == 1) {
-        snprintf(nomImage, sizeof(nomImage), "%s.png", nomsSkin[element]);
-        snprintf(chemin, sizeof(chemin), "images/%s", nomImage);
-        fichier = fopen(chemin, "rb");
-    }
-
-    if (fichier == NULL) {
-        printf("Image de skin introuvable : %s\n", chemin);
-        return NULL;
-    }
-    fclose(fichier);
-
-    int taille = (element == 3) ? STADE_LARGEUR : TAILLE_CELLULE;
-    return SP_Creation_Texture_Depuis_Image(nomImage, taille, taille);
-}
-
-static void SP_Initialiser_Menu_Skin(void) {
-    if (menuSkinInitialise) {
-        return;
-    }
-
-    SP_Texture_Arene();
-    if (TEXTURE_BORD_ARENE == NULL) {
-        TEXTURE_BORD_ARENE = SP_Charger_Skin(2, 1);
-    }
-
-    texturesSkin[0] = &TEXTURE_TETE_RIGHT;
-    texturesSkin[1] = &TEXTURE_CORPS_SERPENT;
-    texturesSkin[2] = &TEXTURE_BORD_ARENE;
-    texturesSkin[3] = &TEXTURE_FOND_ARENE;
-    menuSkinInitialise = 1;
-}
-
-static void SP_Dessiner_Fleche(float x, float y, const char* texte) {
-    SDL_FRect bouton = {x, y, 50.0f, 50.0f};
-    SDL_SetRenderDrawColor(renderer, 0, 255, 255, 255);
-    SDL_RenderRect(renderer, &bouton);
-    SDL_RenderDebugText(renderer, x + 20.0f, y + 20.0f, texte);
-}
-
-void SP_Dessiner_Menu_Skin(void) {
-    SP_Initialiser_Menu_Skin();
-    SP_Dessiner_Texture(TEXTURE_FOND_PARAMETRAGE, 0, 0,
-                        FENETRE_LARGEUR, FENETRE_HAUTEUR);
-    SP_Dessiner_Bouton_Retour_Menu();
-
-    for (int i = 0; i < 4; i++) {
-        float y = 130.0f + i * 150.0f;
-        SDL_RenderDebugText(renderer, 100.0f, y + 20.0f, titresSkin[i]);
-        SP_Dessiner_Fleche(330.0f, y, "<");
-
-        if (*texturesSkin[i] != NULL) {
-            SP_Dessiner_Texture(*texturesSkin[i], 400, (int)y,
-                                80, 80);
-        }
-
-        SP_Dessiner_Fleche(500.0f, y, ">");
-        char numero[8];
-        snprintf(numero, sizeof(numero), "%d/20", numeroSkin[i]);
-        SDL_RenderDebugText(renderer, 570.0f, y + 20.0f, numero);
-    }
-}
-
-static void SP_Choisir_Skin(int element, int direction) {
-    int nouveauNumero = numeroSkin[element] + direction;
-    if (nouveauNumero < 1) nouveauNumero = 20;
-    if (nouveauNumero > 20) nouveauNumero = 1;
-
-    SDL_Texture* nouvelleTexture = SP_Charger_Skin(element, nouveauNumero);
-    if (nouvelleTexture == NULL) {
-        return;
-    }
-
-    SDL_DestroyTexture(*texturesSkin[element]);
-    *texturesSkin[element] = nouvelleTexture;
-    numeroSkin[element] = nouveauNumero;
-}
-
-void SP_Gestion_Evenements_Menu_Skin(SDL_Event evenement, int* etatMenu) {
-    SP_Gestion_Bouton_Retour(evenement, etatMenu);
-    if (*etatMenu != MENU_SKIN || evenement.type != SDL_EVENT_MOUSE_BUTTON_DOWN) {
-        return;
-    }
-
-    SP_Initialiser_Menu_Skin();
-    for (int i = 0; i < 4; i++) {
-        float y = 130.0f + i * 150.0f;
-        if (evenement.button.x >= 330 && evenement.button.x <= 380 &&
-            evenement.button.y >= y && evenement.button.y <= y + 50) {
-            SP_Choisir_Skin(i, -1);
-        } else if (evenement.button.x >= 500 && evenement.button.x <= 550 &&
-                   evenement.button.y >= y && evenement.button.y <= y + 50) {
-            SP_Choisir_Skin(i, 1);
-        }
-    }
-}
-
-
-
