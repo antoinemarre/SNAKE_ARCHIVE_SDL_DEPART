@@ -1,6 +1,8 @@
 #ifndef OUTILSCOULEUR_H_INCLUDED
 #define OUTILSCOULEUR_H_INCLUDED
 
+#include <SDL3/SDL.h>
+
 extern SDL_Color ROUGE ;
 extern SDL_Color VERT ;
 extern SDL_Color NOIR ;

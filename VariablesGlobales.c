@@ -31,3 +31,5 @@ type_ZoneTexte texteAccueil ;
 SDL_Texture*     TEXTURE_FOND_ACCEUIL            ;
 SDL_Texture*     TEXTURE_FOND_PARTIE             ;
 SDL_Texture*     TEXTURE_TETE_RIGHT              ;
+SDL_Texture*     TEXTURE_FOND_JEU                ;
+SDL_Texture*     TEXTURE_FOND_PARAMETRAGE        ;

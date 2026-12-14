@@ -1,6 +1,9 @@
 #ifndef TYPEZONETEXTE_H_INCLUDED
 #define TYPEZONETEXTE_H_INCLUDED
 
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
+
 typedef struct {
 
  float x ;

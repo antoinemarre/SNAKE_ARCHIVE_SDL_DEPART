@@ -82,7 +82,7 @@ void SP_Gestion_Graphismes (int etatMenu)
     else if ( etatMenu == MENU_PARAMETRAGE )
         SP_Dessiner_Menu_Parametrage();
      else if ( etatMenu == MENU_JEU )
-         SP_Dessiner_Menu_Jeu();
+         affichage_partie();
      else if ( etatMenu == MENU_SKIN )
         SP_Dessiner_Menu_Skin();
 

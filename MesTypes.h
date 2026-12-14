@@ -2,7 +2,7 @@
 #define MESTYPES_H_INCLUDED
 
 
-#include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3/SDL.h>
 
 //==================================================
 // Valeurs possibles pour l'état des menus
@@ -12,7 +12,7 @@
 enum {
     MENU_ACCEUIL,
     MENU_PARAMETRAGE,
-    MENU_COULEUR_SNAKE,
+    MENU_SKIN,
     MENU_COULEUR_STADE,
     MENU_COULEUR_BORD,
     MENU_JEU,
