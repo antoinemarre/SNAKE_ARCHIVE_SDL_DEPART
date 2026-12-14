@@ -11,6 +11,7 @@
 #include "GestionJeu.h"
 
 static type_Bouton boutonsDifficulte[3];
+static type_Bouton boutonsEasterEgg[3];
 static int maximumSons[2];
 static int sonsMenuInitialise = 0;
 static TTF_Font* policeSons;
@@ -123,6 +124,13 @@ void SP_Structure_Menu_Parametrage(void) {
     SP_Creation_Bouton(&boutonsDifficulte[2], "arial_bold", 28,
                        x, debutY + 2 * (hauteur + espace), largeur, hauteur,
                        "Hardcore", NOIR, BLANC);
+
+    SP_Creation_Bouton(&boutonsEasterEgg[0], "arial_bold", 22,
+                       230, 200, 190, 48, "EASTER EGG", NOIR, BLANC);
+    SP_Creation_Bouton(&boutonsEasterEgg[1], "arial_bold", 22,
+                       435, 200, 75, 48, "OFF", NOIR, BLANC);
+    SP_Creation_Bouton(&boutonsEasterEgg[2], "arial_bold", 22,
+                       520, 200, 75, 48, "ON", NOIR, BLANC);
 }
 
 void SP_Dessiner_Menu_Parametrage(void) {
@@ -137,6 +145,13 @@ void SP_Dessiner_Menu_Parametrage(void) {
 
     SP_Dessiner_Choix_Son("SON POMME", 0, 80);
     SP_Dessiner_Choix_Son("SON GEMME", 1, 140);
+    boutonsEasterEgg[1].backGroundColor = EASTER_EGG_ACTIF
+        ? BLANC : (SDL_Color){255, 230, 150, 255};
+    boutonsEasterEgg[2].backGroundColor = EASTER_EGG_ACTIF
+        ? (SDL_Color){255, 230, 150, 255} : BLANC;
+    for (int i = 0; i < 3; i++) {
+        SP_Dessiner_Bouton(boutonsEasterEgg[i]);
+    }
     SP_Dessiner_Bouton_Retour_Menu();
 }
 
@@ -149,6 +164,10 @@ void SP_Gestion_Evenements_Menu_Parametrage(SDL_Event evenement, int* etatMenu) 
     int choix = SP_Surveillance_Bouton(evenement, boutonsDifficulte, 3);
     if (choix >= 0) {
         NIVEAU_JEU = choix;
+    }
+    choix = SP_Surveillance_Bouton(evenement, &boutonsEasterEgg[1], 2);
+    if (choix >= 0) {
+        EASTER_EGG_ACTIF = choix;
     }
 
     if (evenement.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {

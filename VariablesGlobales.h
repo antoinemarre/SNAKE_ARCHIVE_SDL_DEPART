@@ -46,5 +46,6 @@ extern int NIVEAU_JEU;
 extern int taille_corps;
 extern int NUMERO_SON_POMME;
 extern int NUMERO_SON_GEMME;
+extern int EASTER_EGG_ACTIF;
 
 #endif // COULEURS_H_INCLUDED

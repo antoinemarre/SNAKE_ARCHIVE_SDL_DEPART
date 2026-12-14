@@ -58,11 +58,11 @@ objet/macos/GestionFrank.o: GestionFrank.c \
   /opt/homebrew/include/SDL3/SDL_timer.h \
   /opt/homebrew/include/SDL3/SDL_tray.h \
   /opt/homebrew/include/SDL3/SDL_version.h \
-  /opt/homebrew/include/SDL3/SDL_oldnames.h ConfigurationJeu.h \
-  VariablesGlobales.h MesTypes.h Bibliotheque_header/TypeBoiteSaisie.h \
+  /opt/homebrew/include/SDL3/SDL_oldnames.h \
   /opt/homebrew/Cellar/sdl3_ttf/3.2.2/include/SDL3_ttf/SDL_ttf.h \
-  Bibliotheque_header/TypeBouton.h Bibliotheque_header/TypeZoneTexte.h \
-  Bibliotheque_header/OutilsDessin.h \
+  ConfigurationJeu.h VariablesGlobales.h MesTypes.h \
+  Bibliotheque_header/TypeBoiteSaisie.h Bibliotheque_header/TypeBouton.h \
+  Bibliotheque_header/TypeZoneTexte.h Bibliotheque_header/OutilsDessin.h \
   /opt/homebrew/Cellar/sdl3_image/3.4.10/include/SDL3_image/SDL_image.h \
   GestionFrank.h GestionSons.h
 
@@ -186,6 +186,8 @@ objet/macos/GestionFrank.o: GestionFrank.c \
 
 /opt/homebrew/include/SDL3/SDL_oldnames.h:
 
+/opt/homebrew/Cellar/sdl3_ttf/3.2.2/include/SDL3_ttf/SDL_ttf.h:
+
 ConfigurationJeu.h:
 
 VariablesGlobales.h:
@@ -193,8 +195,6 @@ VariablesGlobales.h:
 MesTypes.h:
 
 Bibliotheque_header/TypeBoiteSaisie.h:
-
-/opt/homebrew/Cellar/sdl3_ttf/3.2.2/include/SDL3_ttf/SDL_ttf.h:
 
 Bibliotheque_header/TypeBouton.h:
 

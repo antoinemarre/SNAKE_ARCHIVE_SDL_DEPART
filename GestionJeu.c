@@ -311,16 +311,16 @@ void dessiner_tete(int difficulte, int* etatMenu) {
     Uint32 temps_actuel = SDL_GetTicks();
     switch (difficulte) {
         case DIFFICULTE_FACILE:
-            intervalle = 50;
+            intervalle = 15;
             nombre_pas = 1;
             break;
         case DIFFICULTE_INTERMEDIAIRE:
-            intervalle = 10;
-            nombre_pas = 1;
+            intervalle = 1;
+            nombre_pas = 2;
             break;
         case DIFFICULTE_HARDCORE:
-            intervalle = 1;
-            nombre_pas = 10;
+            intervalle = 2;
+            nombre_pas = 3;
             break;
     }
     if (!jeuDemarre) {

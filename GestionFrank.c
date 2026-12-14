@@ -1,4 +1,5 @@
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -10,6 +11,7 @@
 
 static SDL_Texture* textureFrank;
 static int frankVisible = 0;
+
 static float frankX;
 static float frankY;
 static int directionFrankX = 1;
@@ -17,6 +19,48 @@ static int directionFrankY = 1;
 static Uint64 debutFrank = 0;
 static Uint64 derniereMiseAJourFrank = 0;
 static Uint64 prochaineApparitionFrank = 0;
+static int avertissementFrankActif = 0;
+static Uint64 debutAvertissementFrank = 0;
+static TTF_Font* policeAvertissementFrank;
+static int chargementPoliceTente = 0;
+
+static void SP_Dessiner_Texte_Avertissement(const char* texte, int y,
+                                            SDL_Color couleur) {
+    if (!chargementPoliceTente) {
+        chargementPoliceTente = 1;
+        policeAvertissementFrank = TTF_OpenFont("polices/arial_bold.ttf", 24);
+        if (policeAvertissementFrank == NULL) {
+            printf("Police de l'avertissement de Frank indisponible : %s\n",
+                   SDL_GetError());
+            return;
+        }
+    }
+    if (policeAvertissementFrank == NULL) {
+        return;
+    }
+    SDL_Surface* surface = TTF_RenderText_Blended(
+        policeAvertissementFrank, texte, 0, couleur);
+    if (surface == NULL) {
+        printf("Texte de l'avertissement de Frank indisponible : %s\n",
+               SDL_GetError());
+        return;
+    }
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (texture != NULL) {
+        SDL_FRect destination = {
+            (FENETRE_LARGEUR - (float)surface->w) / 2.0f,
+            (float)y,
+            (float)surface->w,
+            (float)surface->h
+        };
+        SDL_RenderTexture(renderer, texture, NULL, &destination);
+        SDL_DestroyTexture(texture);
+    } else {
+        printf("Texture de l'avertissement de Frank indisponible : %s\n",
+               SDL_GetError());
+    }
+    SDL_DestroySurface(surface);
+}
 
 static int SP_Frank_Touche_Tete(float x, float y, int serpentX, int serpentY) {
     return serpentX < x + TAILLE_FRANK &&
@@ -67,22 +111,36 @@ void SP_Initialiser_Frank(void) {
 
 void SP_Arreter_Frank(void) {
     frankVisible = 0;
+    avertissementFrankActif = 0;
     prochaineApparitionFrank = 0;
     SP_Arreter_Musique_Frank();
 }
 
 int SP_Gerer_Frank(int pommesMangees, int serpentX, int serpentY) {
     Uint64 maintenant = SDL_GetTicks();
+    if (!EASTER_EGG_ACTIF) {
+        SP_Arreter_Frank();
+        return 0;
+    }
     if (pommesMangees < 5) {
         return 0;
     }
     if (!frankVisible) {
-        if (prochaineApparitionFrank == 0) {
-            prochaineApparitionFrank = maintenant + SP_Delai_Aleatoire_Frank();
+        if (!avertissementFrankActif) {
+            if (prochaineApparitionFrank == 0) {
+                prochaineApparitionFrank = maintenant + SP_Delai_Aleatoire_Frank();
+            }
+            if (maintenant < prochaineApparitionFrank) {
+                return 0;
+            }
+            avertissementFrankActif = 1;
+            debutAvertissementFrank = maintenant;
         }
-        if (maintenant < prochaineApparitionFrank) {
+        if (maintenant - debutAvertissementFrank <
+            DUREE_AVERTISSEMENT_FRANK_MS) {
             return 0;
         }
+        avertissementFrankActif = 0;
         if (!SP_Placer_Frank(serpentX, serpentY)) {
             prochaineApparitionFrank = maintenant + SP_Delai_Aleatoire_Frank();
             return 0;
@@ -115,7 +173,7 @@ int SP_Gerer_Frank(int pommesMangees, int serpentX, int serpentY) {
         frankX = minimumX;
         directionFrankX = 0;
     } else {
-        frankX += directionFrankX * 220.0f * deltaTemps;
+        frankX += directionFrankX * VITESSE_FRANK * deltaTemps;
         while (frankX < minimumX || frankX > maximumX) {
             if (frankX < minimumX) {
                 frankX = minimumX + (minimumX - frankX);
@@ -130,7 +188,7 @@ int SP_Gerer_Frank(int pommesMangees, int serpentX, int serpentY) {
         frankY = minimumY;
         directionFrankY = 0;
     } else {
-        frankY += directionFrankY * 220.0f * deltaTemps;
+        frankY += directionFrankY * VITESSE_FRANK * deltaTemps;
         while (frankY < minimumY || frankY > maximumY) {
             if (frankY < minimumY) {
                 frankY = minimumY + (minimumY - frankY);
@@ -142,7 +200,8 @@ int SP_Gerer_Frank(int pommesMangees, int serpentX, int serpentY) {
         }
     }
 
-    if (SP_Frank_Touche_Tete(frankX, frankY, serpentX, serpentY)) {
+    if (maintenant - debutFrank >= DELAI_PROTECTION_FRANK_MS &&
+        SP_Frank_Touche_Tete(frankX, frankY, serpentX, serpentY)) {
         SP_Arreter_Frank();
         return 1;
     }
@@ -150,6 +209,20 @@ int SP_Gerer_Frank(int pommesMangees, int serpentX, int serpentY) {
 }
 
 void SP_Dessiner_Frank(void) {
+    if (avertissementFrankActif) {
+        Uint64 tempsEcoule = SDL_GetTicks() - debutAvertissementFrank;
+        int compte = 3 - (int)(tempsEcoule / 1000);
+        if (compte < 1) {
+            compte = 1;
+        }
+        char texteCompte[2] = {(char)('0' + compte), '\0'};
+        int positionY = FENETRE_HAUTEUR / 2 - 45;
+        SP_Dessiner_Texte_Avertissement(
+            "ATTENTION FRANK ARRIVE, NE LE TOUCHE PAS !",
+            positionY, (SDL_Color){255, 230, 150, 255});
+        SP_Dessiner_Texte_Avertissement(
+            texteCompte, positionY + 30, (SDL_Color){255, 255, 255, 255});
+    }
     if (frankVisible && textureFrank != NULL) {
         SP_Dessiner_Texture(textureFrank, (int)frankX, (int)frankY,
                             TAILLE_FRANK, TAILLE_FRANK);
