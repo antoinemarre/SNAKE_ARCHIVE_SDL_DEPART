@@ -35,8 +35,8 @@ void SP_Texture_Tete_Right(void)
 {
 
     TEXTURE_TETE_RIGHT = SP_Creation_Texture_Depuis_Image("TETE_UP_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
-    TEXTURE_CORPS_SERPENT = SP_Creation_Texture_Depuis_Image("SERPENT.png", TAILLE_CELLULE, TAILLE_CELLULE);
-    TEXTURE_FOND_JEU = SP_Creation_Texture_Depuis_Image("jungle.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
+    TEXTURE_CORPS_SERPENT = SP_Creation_Texture_Depuis_Image("SERPENT_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
+    TEXTURE_FOND_JEU = SP_Creation_Texture_Depuis_Image("fond_jeu_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
     TEXTURE_FOND_PARAMETRAGE = SP_Creation_Texture_Depuis_Image("arriere_plan_menu.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
 }
 
@@ -44,7 +44,7 @@ void SP_Texture_Arene(void)
 {
     if (TEXTURE_FOND_ARENE == NULL)
     {
-        TEXTURE_FOND_ARENE = SP_Creation_Texture_Depuis_Image("jungle.png", STADE_LARGEUR, STADE_HAUTEUR);
+        TEXTURE_FOND_ARENE = SP_Creation_Texture_Depuis_Image("fond_jeu_1.png", STADE_LARGEUR, STADE_HAUTEUR);
     }
 }
 
@@ -52,7 +52,7 @@ void SP_Texture_Bord_Arene(void)
 {
     if (TEXTURE_BORD_ARENE == NULL)
     {
-        TEXTURE_BORD_ARENE = SP_Creation_Texture_Depuis_Image("bord_arene.png", TAILLE_CELLULE, TAILLE_CELLULE);
+        TEXTURE_BORD_ARENE = SP_Creation_Texture_Depuis_Image("bord_arene_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
     }
     int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
     int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
