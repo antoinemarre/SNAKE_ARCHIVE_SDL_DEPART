@@ -13,44 +13,58 @@
 #include "GestionJeu.h"
 
 static Direction direction_actuelle = RIGHT;
-static int position_largeur = FENETRE_LARGEUR / 2;
-static int position_hauteur = FENETRE_HAUTEUR / 2;
+static int serpentX = FENETRE_LARGEUR / 2;
+static int serpentY = FENETRE_HAUTEUR / 2;
 static Uint32 temps_precedent = 0;
 static int scoreActuel = 0;
 static int meilleurScore = 0;
+static int gemmesDetenues = 0;
 static int scoreInitialise = 0;
+static int pommesMangees = 0;
 static int pommeX;
 static int pommeY;
 static int gemmeX;
 static int gemmeY;
+static int gemmeVisible = 0;
 static SDL_Texture* texturePomme;
+static SDL_Texture* textureGemme;
 static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu);
 
-/* Place la pomme et la gemme sur des cases libres de l'arène. */
-static void SP_Placer_Objets(void) {
+static void SP_Placer_Pomme(void) {
+    int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
     int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
 
     do {
-        pommeX = TAILLE_CELLULE + rand() % (NOMBRE_CELLULE_LARGEUR - 2) * TAILLE_CELLULE;
+        pommeX = origineX + TAILLE_CELLULE +
+                 rand() % (NOMBRE_CELLULE_LARGEUR - 2) * TAILLE_CELLULE;
         pommeY = origineY + TAILLE_CELLULE +
                  rand() % (NOMBRE_CELLULE_HAUTEUR - 2) * TAILLE_CELLULE;
-    } while (position_largeur < pommeX + TAILLE_CELLULE &&
-             position_largeur + TAILLE_CELLULE > pommeX &&
-             position_hauteur < pommeY + TAILLE_CELLULE &&
-             position_hauteur + TAILLE_CELLULE > pommeY);
-
-    do {
-        gemmeX = TAILLE_CELLULE + rand() % (NOMBRE_CELLULE_LARGEUR - 2) * TAILLE_CELLULE;
-        gemmeY = origineY + TAILLE_CELLULE +
-                 rand() % (NOMBRE_CELLULE_HAUTEUR - 2) * TAILLE_CELLULE;
-    } while ((position_largeur < gemmeX + TAILLE_CELLULE &&
-              position_largeur + TAILLE_CELLULE > gemmeX &&
-              position_hauteur < gemmeY + TAILLE_CELLULE &&
-              position_hauteur + TAILLE_CELLULE > gemmeY) ||
-             (pommeX == gemmeX && pommeY == gemmeY));
+    } while (serpentX < pommeX + TAILLE_CELLULE &&
+             serpentX + TAILLE_CELLULE > pommeX &&
+             serpentY < pommeY + TAILLE_CELLULE &&
+             serpentY + TAILLE_CELLULE > pommeY);
 }
 
-/* Charge le record sauvegardé et l'image de la pomme une seule fois. */
+static void SP_Placer_Gemme(void) {
+    int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
+    int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
+
+    do {
+        gemmeX = origineX + TAILLE_CELLULE +
+                 rand() % (NOMBRE_CELLULE_LARGEUR - 2) * TAILLE_CELLULE;
+        gemmeY = origineY + TAILLE_CELLULE +
+                 rand() % (NOMBRE_CELLULE_HAUTEUR - 2) * TAILLE_CELLULE;
+    } while ((serpentX < gemmeX + TAILLE_CELLULE &&
+              serpentX + TAILLE_CELLULE > gemmeX &&
+              serpentY < gemmeY + TAILLE_CELLULE &&
+              serpentY + TAILLE_CELLULE > gemmeY) ||
+             (pommeX < gemmeX + TAILLE_CELLULE &&
+              pommeX + TAILLE_CELLULE > gemmeX &&
+              pommeY < gemmeY + TAILLE_CELLULE &&
+              pommeY + TAILLE_CELLULE > gemmeY));
+}
+
+/* Charge les compteurs sauvegardés et les images une seule fois. */
 static void SP_Initialiser_Score(void) {
     if (scoreInitialise) {
         return;
@@ -64,22 +78,45 @@ static void SP_Initialiser_Score(void) {
         fclose(fichier);
     }
 
+    fichier = fopen("gemmes.txt", "r");
+    if (fichier != NULL) {
+        if (fscanf(fichier, "%d", &gemmesDetenues) != 1) {
+            gemmesDetenues = 0;
+        }
+        fclose(fichier);
+    }
+
     srand((unsigned int)time(NULL));
     texturePomme = SP_Creation_Texture_Depuis_Image(
-        "Pomme_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
-    SP_Placer_Objets();
+        "Pomme.png", TAILLE_CELLULE, TAILLE_CELLULE);
+    textureGemme = SP_Creation_Texture_Depuis_Image(
+        "Gemme.png", TAILLE_CELLULE, TAILLE_CELLULE);
+    SP_Placer_Pomme();
     scoreInitialise = 1;
+}
+
+static void SP_Sauvegarder_Gemmes(void) {
+    FILE* fichier = fopen("gemmes.txt", "w");
+    if (fichier == NULL) {
+        printf("Impossible d'enregistrer le nombre de gemmes.\n");
+        return;
+    }
+
+    fprintf(fichier, "%d\n", gemmesDetenues);
+    fclose(fichier);
 }
 
 /* Recommence le score et replace la tête au début d'une nouvelle partie. */
 void SP_Demarrer_Nouvelle_Partie(void) {
     SP_Initialiser_Score();
     scoreActuel = 0;
-    position_largeur = STADE_LARGEUR / 2;
-    position_hauteur = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2 + STADE_HAUTEUR / 2;
+    pommesMangees = 0;
+    gemmeVisible = 0;
+    serpentX = STADE_LARGEUR / 2;
+    serpentY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2 + STADE_HAUTEUR / 2;
     direction_actuelle = RIGHT;
     temps_precedent = 0;
-    SP_Placer_Objets();
+    SP_Placer_Pomme();
 }
 
 /* Ajoute les points et sauvegarde le record quand il est dépassé. */
@@ -100,18 +137,27 @@ static void SP_Compter_Score(int points) {
 
 /* Donne les points quand la tête touche la pomme ou la gemme. */
 static void SP_Verifier_Collisions_Score(void) {
-    if (position_largeur < pommeX + TAILLE_CELLULE &&
-        position_largeur + TAILLE_CELLULE > pommeX &&
-        position_hauteur < pommeY + TAILLE_CELLULE &&
-        position_hauteur + TAILLE_CELLULE > pommeY) {
+    if (serpentX < pommeX + TAILLE_CELLULE &&
+        serpentX + TAILLE_CELLULE > pommeX &&
+        serpentY < pommeY + TAILLE_CELLULE &&
+        serpentY + TAILLE_CELLULE > pommeY) {
         SP_Compter_Score(100);
-        SP_Placer_Objets();
-    } else if (position_largeur < gemmeX + TAILLE_CELLULE &&
-               position_largeur + TAILLE_CELLULE > gemmeX &&
-               position_hauteur < gemmeY + TAILLE_CELLULE &&
-               position_hauteur + TAILLE_CELLULE > gemmeY) {
+        pommesMangees++;
+        gemmeVisible = 0;
+        SP_Placer_Pomme();
+        if (pommesMangees % 10 == 0) {
+            SP_Placer_Gemme();
+            gemmeVisible = 1;
+        }
+    } else if (serpentX < gemmeX + TAILLE_CELLULE &&
+               serpentX + TAILLE_CELLULE > gemmeX &&
+               serpentY < gemmeY + TAILLE_CELLULE &&
+               serpentY + TAILLE_CELLULE > gemmeY &&
+               gemmeVisible) {
         SP_Compter_Score(200);
-        SP_Placer_Objets();
+        gemmesDetenues++;
+        SP_Sauvegarder_Gemmes();
+        gemmeVisible = 0;
     }
 }
 
@@ -124,11 +170,18 @@ static void SP_Dessiner_Score(void) {
                             TAILLE_CELLULE, TAILLE_CELLULE);
     }
 
-    SDL_FRect gemme = {(float)gemmeX + 8, (float)gemmeY + 8, 24, 24};
-    SDL_SetRenderDrawColor(renderer, 0, 255, 180, 255);
-    SDL_RenderFillRect(renderer, &gemme);
+    if (gemmeVisible && textureGemme != NULL) {
+        SP_Dessiner_Texture(textureGemme, gemmeX, gemmeY,
+                            TAILLE_CELLULE, TAILLE_CELLULE);
+    }
 
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    if (textureGemme != NULL) {
+        SP_Dessiner_Texture(textureGemme, FENETRE_LARGEUR / 2 - 25, 8, 24, 24);
+    }
+    snprintf(texte, sizeof(texte), "%d", gemmesDetenues);
+    SDL_RenderDebugText(renderer, FENETRE_LARGEUR / 2 + 5, 16, texte);
+
     snprintf(texte, sizeof(texte), "Score : %d", scoreActuel);
     SDL_RenderDebugText(renderer, FENETRE_LARGEUR - 150, 8, texte);
     snprintf(texte, sizeof(texte), "Record : %d", meilleurScore);
@@ -173,7 +226,9 @@ void gestion_jeu(SDL_Event event, int* etatMenu) {
 
 void dessiner_tete(int difficulte) {
     SP_Initialiser_Score();
-    int intervalle = 50;
+
+    
+    int intervalle = 10;
     int nombre_pas = 1;
     Uint32 temps_actuel = SDL_GetTicks();
 
@@ -197,13 +252,13 @@ void dessiner_tete(int difficulte) {
     } else if (temps_actuel - temps_precedent >= (Uint32)intervalle) {
         for (int pas = 0; pas < nombre_pas; pas++) {
             if (direction_actuelle == UP) {
-                position_hauteur -= TAILLE_PAS;
+                serpentY -= TAILLE_PAS;
             } else if (direction_actuelle == DOWN) {
-                position_hauteur += TAILLE_PAS;
+                serpentY += TAILLE_PAS;
             } else if (direction_actuelle == LEFT) {
-                position_largeur -= TAILLE_PAS;
+                serpentX -= TAILLE_PAS;
             } else {
-                position_largeur += TAILLE_PAS;
+                serpentX += TAILLE_PAS;
             }
         }
 
@@ -214,13 +269,13 @@ void dessiner_tete(int difficulte) {
     SP_Dessiner_Score();
 
     if (direction_actuelle == UP) {
-        SP_Dessiner_Texture(TEXTURE_TETE_UP, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
+        SP_Dessiner_Texture(TEXTURE_TETE_UP, serpentX, serpentY, TAILLE_CELLULE, TAILLE_CELLULE);
     } else if (direction_actuelle == DOWN) {
-        SP_Dessiner_Texture(TEXTURE_TETE_DOWN, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
+        SP_Dessiner_Texture(TEXTURE_TETE_DOWN, serpentX, serpentY, TAILLE_CELLULE, TAILLE_CELLULE);
     } else if (direction_actuelle == LEFT) {
-        SP_Dessiner_Texture(TEXTURE_TETE_LEFT, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
+        SP_Dessiner_Texture(TEXTURE_TETE_LEFT, serpentX, serpentY, TAILLE_CELLULE, TAILLE_CELLULE);
     } else {
-        SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, position_largeur, position_hauteur, TAILLE_CELLULE, TAILLE_CELLULE);
+        SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, serpentX, serpentY, TAILLE_CELLULE, TAILLE_CELLULE);
     }
 }
 static SDL_FRect SP_Rectangle_Bouton_Retour(void) {
