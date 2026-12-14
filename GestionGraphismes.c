@@ -61,6 +61,7 @@ void SP_Gestion_Graphismes (int etatMenu)
      else if ( etatMenu == MENU_JEU ){
          affichage_partie();
          affichage_arene();
+         dessiner_tete(NIVEAU_JEU);
          SP_Dessiner_Bouton_Retour_Menu();
      }
      else if ( etatMenu == MENU_SKIN )

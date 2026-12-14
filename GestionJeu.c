@@ -58,21 +58,21 @@ void gestion_jeu(SDL_Event event) {
     }
 }
 
-void dessiner_tete(void,difficulte) {
+void dessiner_tete(int difficulte) {
     int intervalle = 50;
     int nombre_pas = 1;
     Uint32 temps_actuel = SDL_GetTicks();
 
     switch (difficulte) {
-        case 1:
+        case DIFFICULTE_FACILE:
             intervalle = 50;
             nombre_pas = 1;
             break;
-        case 2:
+        case DIFFICULTE_INTERMEDIAIRE:
             intervalle = 10;
             nombre_pas = 1;
             break;
-        case 3:
+        case DIFFICULTE_HARDCORE:
             intervalle = 1;
             nombre_pas = 10;//pour rendre le mode hardcore impossible
             break;

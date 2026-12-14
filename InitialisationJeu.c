@@ -19,8 +19,6 @@
 
 void affichage_partie(void){
     SP_Dessiner_Texture(TEXTURE_FOND_PARTIE, 0, 0, FENETRE_LARGEUR, FENETRE_HAUTEUR);
-    int difficulte=1
-    dessiner_tete(difficulte);
 }
 
 void affichage_arene(){

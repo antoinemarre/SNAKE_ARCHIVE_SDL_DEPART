@@ -31,13 +31,14 @@ void SP_Texture_partie(void)
     TEXTURE_FOND_PARTIE = SP_Creation_Texture_Depuis_Image("fond_partie.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
 }
 
+
 void SP_Texture_Tete_Right(void)
 {
 
-TEXTURE_TETE_UP = SP_Creation_Texture_Depuis_Image("TETE_UP_VERT.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
-TEXTURE_TETE_DOWN = SP_Creation_Texture_Depuis_Image("TETE_DOWN_VERT.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
-TEXTURE_TETE_LEFT = SP_Creation_Texture_Depuis_Image("TETE_LEFT_VERT.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
-    TEXTURE_TETE_RIGHT = SP_Creation_Texture_Depuis_Image("TETE_UP_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
+    TEXTURE_TETE_UP = SP_Creation_Texture_Depuis_Image("TETE_UP_1.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
+    TEXTURE_TETE_DOWN = SP_Creation_Texture_Depuis_Image("TETE_DOWN_1.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
+    TEXTURE_TETE_LEFT = SP_Creation_Texture_Depuis_Image("TETE_LEFT_1.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
+    TEXTURE_TETE_RIGHT = SP_Creation_Texture_Depuis_Image("TETE_RIGHT_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
     TEXTURE_CORPS_SERPENT = SP_Creation_Texture_Depuis_Image("SERPENT_1.png", TAILLE_CELLULE, TAILLE_CELLULE);
     TEXTURE_FOND_JEU = SP_Creation_Texture_Depuis_Image("fond_jeu_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
     TEXTURE_FOND_PARAMETRAGE = SP_Creation_Texture_Depuis_Image("arriere_plan_menu.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
