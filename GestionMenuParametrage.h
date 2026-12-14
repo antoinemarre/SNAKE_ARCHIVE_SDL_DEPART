@@ -3,4 +3,5 @@
 
 void SP_Structure_Menu_Parametrage() ;
 void SP_Gestion_Evenements_Menu_Parametrage(SDL_Event, int* );
+void SP_Dessiner_Menu_Parametrage(void);
 #endif // MENUPARAMETRAGE_H_INCLUDED

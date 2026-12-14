@@ -16,7 +16,7 @@ SDL_Renderer*    renderer                       ;
 // Déclaration des Boutons utilisés
 //==============================================================*/
 
-type_Bouton ListeBouton_Menu_Accueil[3] ;
+type_Bouton ListeBouton_Menu_Accueil[4] ;
 
 //===============================================================
 // Déclaration des zones de texte utilisés

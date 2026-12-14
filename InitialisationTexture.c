@@ -32,4 +32,7 @@ TEXTURE_FOND_PARTIE = SP_Creation_Texture_Depuis_Image("fond_partie.png",FENETRE
 void SP_Texture_Tete_Right(void) {
 
 TEXTURE_TETE_RIGHT = SP_Creation_Texture_Depuis_Image("TETE_RIGHT_VERT.png",TAILLE_CELLULE,TAILLE_CELLULE) ;
+TEXTURE_FOND_JEU = SP_Creation_Texture_Depuis_Image("jungle.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
+TEXTURE_FOND_PARAMETRAGE = SP_Creation_Texture_Depuis_Image("jungle.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
+
 }

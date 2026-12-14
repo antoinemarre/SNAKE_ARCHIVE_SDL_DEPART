@@ -17,7 +17,7 @@ extern SDL_Renderer*    renderer                       ;
 // Déclaration des Boutons utilisés
 //==============================================================*/
 
-extern type_Bouton ListeBouton_Menu_Accueil[3] ;
+extern type_Bouton ListeBouton_Menu_Accueil[4] ;
 
 //===============================================================
 // Déclaration des zones de texte utilisées
@@ -32,5 +32,7 @@ extern type_ZoneTexte texteAccueil           ;
 extern SDL_Texture*     TEXTURE_FOND_ACCEUIL            ;
 extern SDL_Texture*     TEXTURE_FOND_PARTIE             ;
 extern SDL_Texture*     TEXTURE_TETE_RIGHT              ;
+extern SDL_Texture*     TEXTURE_FOND_JEU            ;
+extern SDL_Texture*     TEXTURE_FOND_PARAMETRAGE            ;
 
 #endif // COULEURS_H_INCLUDED

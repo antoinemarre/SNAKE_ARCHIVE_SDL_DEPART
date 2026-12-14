@@ -71,6 +71,7 @@ int main(int argc, char *argv[]) {
     SP_Initialisation_SDL() ;
     SP_Initialisation_Textures();
     SP_Structure_Menu_Accueil();
+    SP_Structure_Menu_Parametrage();
 
     while (etatMenu != QUITTER_MENU)
     {
@@ -82,9 +83,13 @@ int main(int argc, char *argv[]) {
 
                 if (etatMenu == MENU_ACCEUIL) {
                     SP_Gestion_Evenements_Menu_Accueil(e, &etatMenu);
+                } else if (etatMenu == MENU_PARAMETRAGE) {
+                    SP_Gestion_Evenements_Menu_Parametrage(e, &etatMenu);
                 } else if (etatMenu == MENU_JEU) {
-                    gestion_partie(e);
-                }
+                    SP_Gestion_Evenements_Menu_Jeu(e, &etatMenu);
+                } else if (etatMenu == MENU_SKIN) {
+                    SP_Gestion_Evenements_Menu_Skin(e, &etatMenu);
+                 }
 
         }
 
