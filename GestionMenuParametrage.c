@@ -12,25 +12,19 @@ static type_Bouton boutonsDifficulte[3];
 
 void SP_Structure_Menu_Parametrage(void) {
     float largeur = 210.0f;
-    float espace = 35.0f;
-    float debutX = (FENETRE_LARGEUR - (3 * largeur + 2 * espace)) / 2;
-    float y = FENETRE_HAUTEUR / 2 - 90.0f;
+    float hauteur = 70.0f;
+    float espace = 25.0f;
+    float x = (FENETRE_LARGEUR - largeur) / 2;
+    float debutY = (FENETRE_HAUTEUR - (3 * hauteur + 2 * espace)) / 2;
 
     SP_Creation_Bouton(&boutonsDifficulte[0], "arial_bold", 28,
-                       debutX, y, largeur, 70, "Facile", BLANC, NOIR);
+                       x, debutY, largeur, hauteur, "Facile", NOIR, BLANC);
     SP_Creation_Bouton(&boutonsDifficulte[1], "arial_bold", 28,
-                       debutX + largeur + espace, y, largeur, 70,
-                       "Intermédiaire", BLANC, NOIR);
+                       x, debutY + hauteur + espace, largeur, hauteur,
+                       "Intermédiaire", NOIR, BLANC);
     SP_Creation_Bouton(&boutonsDifficulte[2], "arial_bold", 28,
-                       debutX + 2 * (largeur + espace), y, largeur, 70,
-                       "Hardcore", BLANC, NOIR);
-
-}
-
-static void SP_Dessiner_Bouton_Neon(type_Bouton bouton, SDL_Color couleur) {
-    SDL_SetRenderDrawColor(renderer, couleur.r, couleur.g, couleur.b, couleur.a);
-    SDL_RenderRect(renderer, &bouton.rect);
-    SDL_RenderTexture(renderer, bouton.textTexture, NULL, &bouton.textRect);
+                       x, debutY + 2 * (hauteur + espace), largeur, hauteur,
+                       "Hardcore", NOIR, BLANC);
 }
 
 void SP_Dessiner_Menu_Parametrage(void) {
@@ -38,21 +32,16 @@ void SP_Dessiner_Menu_Parametrage(void) {
                         FENETRE_LARGEUR, FENETRE_HAUTEUR);
 
     for (int i = 0; i < 3; i++) {
-        SDL_Color couleur = (i == NIVEAU_JEU)
-            ? (SDL_Color){255, 0, 255, 255}
-            : (SDL_Color){0, 255, 255, 255};
-        SP_Dessiner_Bouton_Neon(boutonsDifficulte[i], couleur);
+        boutonsDifficulte[i].backGroundColor = (i == NIVEAU_JEU)
+            ? (SDL_Color){255, 230, 150, 255}
+            : BLANC;
+        SP_Dessiner_Bouton(boutonsDifficulte[i]);
     }
 
     SP_Dessiner_Bouton_Retour_Menu();
 }
 
 void SP_Gestion_Evenements_Menu_Parametrage(SDL_Event evenement, int* etatMenu) {
-    if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.key == SDLK_ESCAPE) {
-        *etatMenu = MENU_ACCEUIL;
-        return;
-    }
-
     SP_Gestion_Evenements_Menu_Jeu(evenement, etatMenu);
     if (*etatMenu != MENU_PARAMETRAGE) {
         return;

@@ -52,21 +52,25 @@ void SP_Dessiner_Menu_Jeu() {
 // Gestion des graphismes selon l'tat du menu
 //////////////////////////////////////////////////////////////////////////////////
 
-void SP_Gestion_Graphismes (int etatMenu)
+void SP_Gestion_Graphismes (int* etatMenu)
 {
 
-    if ( etatMenu == MENU_ACCEUIL )
+    if ( *etatMenu == MENU_ACCEUIL )
         SP_Dessiner_Menu_Accueil();
-    else if ( etatMenu == MENU_PARAMETRAGE )
+    else if ( *etatMenu == MENU_PARAMETRAGE )
         SP_Dessiner_Menu_Parametrage();
-     else if ( etatMenu == MENU_JEU ){
+     else if ( *etatMenu == MENU_JEU ){
          affichage_partie();
          affichage_arene();
-         dessiner_tete(NIVEAU_JEU);
-         SP_Dessiner_Bouton_Retour_Menu();
+         dessiner_tete(NIVEAU_JEU, etatMenu);
+         if (*etatMenu == MENU_JEU) {
+             SP_Dessiner_Bouton_Retour_Menu();
+         }
      }
-     else if ( etatMenu == MENU_SKIN )
+     else if ( *etatMenu == MENU_SKIN )
         SP_Dessiner_Menu_Skin();
+     else if ( *etatMenu == MENU_GAME_OVER )
+        SP_Dessiner_Ecran_Game_Over();
 
 
 }

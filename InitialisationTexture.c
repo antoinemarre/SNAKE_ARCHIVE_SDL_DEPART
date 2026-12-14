@@ -31,7 +31,6 @@ void SP_Texture_partie(void)
     TEXTURE_FOND_PARTIE = SP_Creation_Texture_Depuis_Image("fond_partie.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
 }
 
-
 void SP_Texture_Tete_Right(void)
 {
 

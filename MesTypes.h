@@ -16,6 +16,7 @@ enum {
     MENU_COULEUR_STADE,
     MENU_COULEUR_BORD,
     MENU_JEU,
+    MENU_GAME_OVER,
     QUITTER_MENU
 
 } ;

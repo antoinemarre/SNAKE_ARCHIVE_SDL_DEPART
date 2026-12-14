@@ -1,16 +1,23 @@
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #include "ConfigurationJeu.h"
 #include "MesTypes.h"
 #include "VariablesGlobales.h"
 
+#include "Bibliotheque_header/OutilsBouton.h"
 #include "Bibliotheque_header/OutilsDessin.h"
 #include "Bibliotheque_header/OutilsEvenement.h"
+#include "Bibliotheque_header/OutilsCouleur.h"
 
 #include "GestionJeu.h"
+
+static type_Bouton boutonRetour;
+static int boutonRetourInitialise = 0;
 
 static Direction direction_actuelle = RIGHT;
 static int serpentX = FENETRE_LARGEUR / 2;
@@ -28,7 +35,37 @@ static int gemmeY;
 static int gemmeVisible = 0;
 static SDL_Texture* texturePomme;
 static SDL_Texture* textureGemme;
+static SDL_Texture* textureGameOver;
+static TTF_Font* policeScore;
+static type_Bouton boutonRejouer;
+static int boutonRejouerInitialise = 0;
 static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu);
+
+/* Affiche un texte de score légèrement plus grand que le texte debug SDL. */
+static void SP_Dessiner_Texte_Score(const char* texte, float x, float y) {
+    if (policeScore == NULL) {
+        policeScore = TTF_OpenFont("polices/arial_bold.ttf", 18);
+        if (policeScore == NULL) {
+            printf("Impossible de charger la police du score : %s\n", SDL_GetError());
+            return;
+        }
+    }
+
+    SDL_Color blanc = {255, 255, 255, 255};
+    SDL_Surface* surface = TTF_RenderText_Blended(policeScore, texte, 0, blanc);
+    if (surface == NULL) {
+        printf("Impossible de créer le texte du score : %s\n", SDL_GetError());
+        return;
+    }
+
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (texture != NULL) {
+        SDL_FRect destination = {x, y, (float)surface->w, (float)surface->h};
+        SDL_RenderTexture(renderer, texture, NULL, &destination);
+        SDL_DestroyTexture(texture);
+    }
+    SDL_DestroySurface(surface);
+}
 
 void SP_Definir_Texture_Objet(int objet, SDL_Texture* texture) {
     SDL_Texture** textureActuelle = (objet == 0) ? &texturePomme : &textureGemme;
@@ -177,6 +214,28 @@ static void SP_Verifier_Collisions_Score(void) {
     }
 }
 
+/* Termine la partie quand le serpent touche une case du bord. */
+static int SP_Verifier_Collision_Bord(int* etatMenu) {
+    int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
+    int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
+
+    if (serpentX < origineX + TAILLE_CELLULE ||
+        serpentX + TAILLE_CELLULE > origineX + STADE_LARGEUR - TAILLE_CELLULE ||
+        serpentY < origineY + TAILLE_CELLULE ||
+        serpentY + TAILLE_CELLULE > origineY + STADE_HAUTEUR - TAILLE_CELLULE) {
+        if (textureGameOver != NULL) {
+            SDL_DestroyTexture(textureGameOver);
+        }
+
+        textureGameOver = SP_Creation_Texture_Depuis_Image(
+            "ecran_game_over_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
+        *etatMenu = MENU_GAME_OVER;
+        return 1;
+    }
+
+    return 0;
+}
+
 /* Affiche les objets et les scores à chaque image de la partie. */
 static void SP_Dessiner_Score(void) {
     char texte[64];
@@ -196,12 +255,12 @@ static void SP_Dessiner_Score(void) {
         SP_Dessiner_Texture(textureGemme, FENETRE_LARGEUR / 2 - 25, 8, 24, 24);
     }
     snprintf(texte, sizeof(texte), "%d", gemmesDetenues);
-    SDL_RenderDebugText(renderer, FENETRE_LARGEUR / 2 + 5, 16, texte);
+    SP_Dessiner_Texte_Score(texte, FENETRE_LARGEUR / 2 + 5, 8);
 
     snprintf(texte, sizeof(texte), "Score : %d", scoreActuel);
-    SDL_RenderDebugText(renderer, FENETRE_LARGEUR - 150, 8, texte);
+    SP_Dessiner_Texte_Score(texte, FENETRE_LARGEUR - 180, 8);
     snprintf(texte, sizeof(texte), "Record : %d", meilleurScore);
-    SDL_RenderDebugText(renderer, FENETRE_LARGEUR - 150, 24, texte);
+    SP_Dessiner_Texte_Score(texte, FENETRE_LARGEUR - 180, 32);
 }
 
 void gestion_jeu(SDL_Event event, int* etatMenu) {
@@ -240,7 +299,7 @@ void gestion_jeu(SDL_Event event, int* etatMenu) {
     }
 }
 
-void dessiner_tete(int difficulte) {
+void dessiner_tete(int difficulte, int* etatMenu) {
     SP_Initialiser_Score();
 
     
@@ -258,8 +317,8 @@ void dessiner_tete(int difficulte) {
             nombre_pas = 1;
             break;
         case DIFFICULTE_HARDCORE:
-            intervalle = 1;
-            nombre_pas = 10;//pour rendre le mode hardcore impossible
+            intervalle = 20;
+            nombre_pas = 1;
             break;
     }
 
@@ -281,6 +340,10 @@ void dessiner_tete(int difficulte) {
         temps_precedent = temps_actuel;
     }
 
+    if (SP_Verifier_Collision_Bord(etatMenu)) {
+        return;
+    }
+
     SP_Verifier_Collisions_Score();
     SP_Dessiner_Score();
 
@@ -294,18 +357,67 @@ void dessiner_tete(int difficulte) {
         SP_Dessiner_Texture(TEXTURE_TETE_RIGHT, serpentX, serpentY, TAILLE_CELLULE, TAILLE_CELLULE);
     }
 }
+
+/* Affiche uniquement le score en haut de l'écran Game Over. */
+static SDL_FRect SP_Rectangle_Bouton_Rejouer(void) {
+    return (SDL_FRect){
+        (FENETRE_LARGEUR - 180.0f) / 2,
+        FENETRE_HAUTEUR - 180.0f,
+        180.0f,
+        45.0f
+    };
+}
+
+void SP_Dessiner_Ecran_Game_Over(void) {
+    if (textureGameOver != NULL) {
+        SP_Dessiner_Texture(textureGameOver, 0, 0, FENETRE_LARGEUR, FENETRE_HAUTEUR);
+    } else {
+        SDL_SetRenderDrawColor(renderer, 20, 0, 0, 255);
+        SDL_RenderClear(renderer);
+    }
+
+    char texte[64];
+    snprintf(texte, sizeof(texte), "Score : %d", scoreActuel);
+    SP_Dessiner_Texte_Score(texte, (FENETRE_LARGEUR - 180) / 2, 100);
+    SP_Dessiner_Bouton_Retour_Menu();
+
+    if (!boutonRejouerInitialise) {
+        SDL_FRect bouton = SP_Rectangle_Bouton_Rejouer();
+        SP_Creation_Bouton(&boutonRejouer, "arial_bold", 24,bouton.x, bouton.y, bouton.w, bouton.h,"REJOUER", NOIR, BLANC);
+        boutonRejouerInitialise = 1;
+    }
+    SP_Dessiner_Bouton(boutonRejouer);
+}
+
+/* Le bouton Retour ramène au menu et Rejouer redémarre la partie. */
+void SP_Gestion_Evenements_Game_Over(SDL_Event evenement, int* etatMenu) {
+    SP_Gestion_Evenements_Menu_Jeu(evenement, etatMenu);
+    if (*etatMenu != MENU_GAME_OVER || evenement.type != SDL_EVENT_MOUSE_BUTTON_DOWN) {
+        return;
+    }
+
+    SDL_FRect bouton = SP_Rectangle_Bouton_Rejouer();
+    if (evenement.button.x >= bouton.x &&
+        evenement.button.x <= bouton.x + bouton.w &&
+        evenement.button.y >= bouton.y &&
+        evenement.button.y <= bouton.y + bouton.h) {
+        SP_Demarrer_Nouvelle_Partie();
+        *etatMenu = MENU_JEU;
+    }
+}
 static SDL_FRect SP_Rectangle_Bouton_Retour(void) {
-    return (SDL_FRect){20.0f, 20.0f, 140.0f, 40.0f};
+    return (SDL_FRect){20.0f, 20.0f, 160.0f, 50.0f};
 }
 
 void SP_Dessiner_Bouton_Retour_Menu(void) {
     SDL_FRect bouton = SP_Rectangle_Bouton_Retour();
-
-    SDL_SetRenderDrawColor(renderer, 70, 130, 180, 255);
-    SDL_RenderFillRect(renderer, &bouton);
-
-    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-    SDL_RenderDebugText(renderer, bouton.x + 42.0f, bouton.y + 13.0f, "RETOUR");
+    if (!boutonRetourInitialise) {
+        SP_Creation_Bouton(&boutonRetour, "arial_bold", 24,
+                           bouton.x, bouton.y, bouton.w, bouton.h,
+                           "RETOUR", NOIR, BLANC);
+        boutonRetourInitialise = 1;
+    }
+    SP_Dessiner_Bouton(boutonRetour);
 }
 
 static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu) {
