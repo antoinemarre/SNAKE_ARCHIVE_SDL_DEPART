@@ -1,4 +1,5 @@
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include <stdio.h>
 
 #include "MesTypes.h"
@@ -12,6 +13,7 @@
 static type_Bouton boutonsDifficulte[3];
 static int maximumSons[2];
 static int sonsMenuInitialise = 0;
+static TTF_Font* policeSons;
 
 static int SP_Son_Existe(int type, int numero) {
     char chemin[80];
@@ -43,24 +45,42 @@ static void SP_Initialiser_Choix_Sons(void) {
 }
 
 static void SP_Dessiner_Choix_Son(const char* titre, int type, int y) {
-    SDL_FRect boutonGauche = {410.0f, (float)y, 40.0f, 40.0f};
-    SDL_FRect boutonDroite = {530.0f, (float)y, 40.0f, 40.0f};
     int numero = type == 0 ? NUMERO_SON_POMME : NUMERO_SON_GEMME;
     char choix[32];
-
-    SDL_SetRenderDrawColor(renderer, 0, 255, 255, 255);
-    SDL_RenderRect(renderer, &boutonGauche);
-    SDL_RenderRect(renderer, &boutonDroite);
-    SDL_RenderDebugText(renderer, 426.0f, (float)y + 15.0f, "<");
-    SDL_RenderDebugText(renderer, 546.0f, (float)y + 15.0f, ">");
-    SDL_RenderDebugText(renderer, 170.0f, (float)y + 15.0f, titre);
-
     if (maximumSons[type] == 0) {
         snprintf(choix, sizeof(choix), "aucun son");
     } else {
-        snprintf(choix, sizeof(choix), "%d / %d", numero, maximumSons[type]);
+        snprintf(choix, sizeof(choix), "%d sur %d", numero, maximumSons[type]);
     }
-    SDL_RenderDebugText(renderer, 465.0f, (float)y + 15.0f, choix);
+
+    if (policeSons == NULL) {
+        policeSons = TTF_OpenFont("polices/arial_bold.ttf", 24);
+    }
+    if (policeSons == NULL) {
+        printf("Police des sons indisponible : %s\n", SDL_GetError());
+        return;
+    }
+
+    const char* textes[] = {titre, "<", choix, ">"};
+    const int positionsX[] = {250, 420, 470, 570};
+    SDL_Color blanc = {255, 255, 255, 255};
+    for (int i = 0; i < 4; i++) {
+        SDL_Surface* surface = TTF_RenderText_Blended(policeSons, textes[i], 0, blanc);
+        if (surface == NULL) {
+            printf("Texte de sélection des sons indisponible : %s\n", SDL_GetError());
+            continue;
+        }
+        SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+        if (texture != NULL) {
+            SDL_FRect destination = {(float)positionsX[i], (float)y + 8.0f,
+                                     (float)surface->w, (float)surface->h};
+            SDL_RenderTexture(renderer, texture, NULL, &destination);
+            SDL_DestroyTexture(texture);
+        } else {
+            printf("Texture de sélection des sons indisponible : %s\n", SDL_GetError());
+        }
+        SDL_DestroySurface(surface);
+    }
 }
 
 static void SP_Choisir_Son(int type, int direction) {
@@ -117,8 +137,8 @@ void SP_Dessiner_Menu_Parametrage(void) {
         SP_Dessiner_Bouton(boutonsDifficulte[i]);
     }
 
-    SP_Dessiner_Choix_Son("SON POMME", 0, 700);
-    SP_Dessiner_Choix_Son("SON GEMME", 1, 770);
+    SP_Dessiner_Choix_Son("SON POMME", 0, 80);
+    SP_Dessiner_Choix_Son("SON GEMME", 1, 140);
     SP_Dessiner_Bouton_Retour_Menu();
 }
 
@@ -137,13 +157,13 @@ void SP_Gestion_Evenements_Menu_Parametrage(SDL_Event evenement, int* etatMenu) 
         int x = (int)evenement.button.x;
         int y = (int)evenement.button.y;
 
-        if (x >= 410 && x <= 450 && y >= 700 && y <= 740) {
+        if (x >= 410 && x <= 450 && y >= 80 && y <= 120) {
             SP_Choisir_Son(0, -1);
-        } else if (x >= 530 && x <= 570 && y >= 700 && y <= 740) {
+        } else if (x >= 560 && x <= 600 && y >= 80 && y <= 120) {
             SP_Choisir_Son(0, 1);
-        } else if (x >= 410 && x <= 450 && y >= 770 && y <= 810) {
+        } else if (x >= 410 && x <= 450 && y >= 140 && y <= 180) {
             SP_Choisir_Son(1, -1);
-        } else if (x >= 530 && x <= 570 && y >= 770 && y <= 810) {
+        } else if (x >= 560 && x <= 600 && y >= 140 && y <= 180) {
             SP_Choisir_Son(1, 1);
         }
     }

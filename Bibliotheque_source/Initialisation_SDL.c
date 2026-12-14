@@ -11,12 +11,12 @@ extern SDL_Renderer* renderer ;
 /*=================================================================================================
  SP d'initialisation de la fenetre graphique
 
- Utilise les variables globales suivantes ( définies dans "MesTypes.h" ) :
+ Utilise les variables globales suivantes ( dï¿½finies dans "MesTypes.h" ) :
 
 SDL_Window*      window
 SDL_Renderer*    renderer
 
-Ce sont ces variables qui seront utilisées dans tous le projet pour les opérations graphiques
+Ce sont ces variables qui seront utilisï¿½es dans tous le projet pour les opï¿½rations graphiques
 
 ===============================================================================================*/
 
@@ -33,7 +33,7 @@ void SP_Initialisation_SDL() {
 
     }
 
-    window = SDL_CreateWindow("Texture avec Cercle (SDL3)", FENETRE_LARGEUR, FENETRE_HAUTEUR, 0);
+    window = SDL_CreateWindow("Texture avec Cercle (SDL3)", FENETRE_LARGEUR, FENETRE_HAUTEUR, SDL_WINDOW_FULLSCREEN);
     if (!window) {
         printf("Erreur SDL_CreateWindow: %s\n", SDL_GetError());
         SDL_Quit();
@@ -47,6 +47,10 @@ void SP_Initialisation_SDL() {
         SDL_DestroyWindow(window);
         SDL_Quit();
 
+    }
+
+    if (!SDL_SetRenderLogicalPresentation(renderer, FENETRE_LARGEUR, FENETRE_HAUTEUR, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+        printf("Erreur de mise Ã  l'Ã©chelle : %s\n", SDL_GetError());
     }
 
     SDL_StartTextInput(window) ;
