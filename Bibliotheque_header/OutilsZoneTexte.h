@@ -1,7 +1,7 @@
 #ifndef ZONETEXTE_H_INCLUDED
 #define ZONETEXTE_H_INCLUDED
 
-
+#include "TypeZoneTexte.h"
 
 void SP_Creation_Zone_Texte (type_ZoneTexte* ,char* ,float ,float ,float);
 void SP_Dessiner_Zone_Texte (type_ZoneTexte,char*,SDL_Color );

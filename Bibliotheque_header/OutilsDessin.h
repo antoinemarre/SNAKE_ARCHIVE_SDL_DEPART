@@ -7,8 +7,6 @@
 #include <stdio.h>
 #include <math.h>
 
-#include "../VariablesGlobales.h"
-
 SDL_Texture* SP_Creation_Texture_Rectangle( int , int , SDL_Color ) ;
 void SP_Dessiner_Texture(SDL_Texture* , int  , int  , int  , int )  ;
 SDL_Surface* SP_Charger_PNG_Dans_surface (char* );

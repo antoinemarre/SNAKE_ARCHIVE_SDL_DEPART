@@ -1,6 +1,8 @@
 #ifndef BOUTONCLICK_H_INCLUDED
 #define BOUTONCLICK_H_INCLUDED
 
+#include "TypeBouton.h"
+
 int checkButtonClick(SDL_FRect , int , int );
 void SP_Dessiner_Bouton(type_Bouton);
 int SP_Surveillance_Bouton(SDL_Event, type_Bouton*,int);

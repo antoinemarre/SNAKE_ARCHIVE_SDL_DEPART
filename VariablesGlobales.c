@@ -16,7 +16,7 @@ SDL_Renderer*    renderer                       ;
 // Déclaration des Boutons utilisés
 //==============================================================*/
 
-type_Bouton ListeBouton_Menu_Accueil[3] ;
+type_Bouton ListeBouton_Menu_Accueil[4] ;
 
 //===============================================================
 // Déclaration des zones de texte utilisés
@@ -33,4 +33,13 @@ SDL_Texture*     TEXTURE_FOND_PARTIE             ;
 SDL_Texture*     TEXTURE_TETE_UP                ;
 SDL_Texture*     TEXTURE_TETE_DOWN              ;
 SDL_Texture*     TEXTURE_TETE_LEFT              ;
+SDL_Texture*     TEXTURE_FOND_ARENE              ;
+SDL_Texture*     TEXTURE_BORD_ARENE              ;
 SDL_Texture*     TEXTURE_TETE_RIGHT              ;
+SDL_Texture*     TEXTURE_CORPS_SERPENT            ;
+SDL_Texture*     TEXTURE_FOND_JEU                ;
+SDL_Texture*     TEXTURE_FOND_PARAMETRAGE        ;
+
+int NIVEAU_JEU = DIFFICULTE_INTERMEDIAIRE;
+int taille_corps =2;
+int FRANK_ACTIF = 0;

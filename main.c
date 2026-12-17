@@ -48,6 +48,8 @@
 #include "GestionMenuAccueil.h"
 #include "GestionMenuParametrage.h"
 #include "GestionJeu.h"
+#include "GestionSons.h"
+#include "GestionSkin.h"
 #include "GestionGraphismes.h"
 #include "InitialisationTexture.h"
 
@@ -71,6 +73,7 @@ int main(int argc, char *argv[]) {
     SP_Initialisation_SDL() ;
     SP_Initialisation_Textures();
     SP_Structure_Menu_Accueil();
+    SP_Structure_Menu_Parametrage();
 
     while (etatMenu != QUITTER_MENU)
     {
@@ -79,23 +82,35 @@ int main(int argc, char *argv[]) {
 
         while ( SP_surveillance_Evenement(&e) !=0  )
         {
+                if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+                    !SDL_ConvertEventToRenderCoordinates(renderer, &e)) {
+                    printf("Erreur de conversion du clic : %s\n", SDL_GetError());
+                }
 
                 if (etatMenu == MENU_ACCEUIL) {
                     SP_Gestion_Evenements_Menu_Accueil(e, &etatMenu);
+                } else if (etatMenu == MENU_PARAMETRAGE) {
+                    SP_Gestion_Evenements_Menu_Parametrage(e, &etatMenu);
                 } else if (etatMenu == MENU_JEU) {
-                    gestion_jeu(e);
-                }
+                    gestion_jeu(e, &etatMenu);
+                } else if (etatMenu == MENU_SKIN) {
+                    SP_Gestion_Evenements_Menu_Skin(e, &etatMenu);
+                } else if (etatMenu == MENU_GAME_OVER) {
+                    SP_Gestion_Evenements_Game_Over(e, &etatMenu);
+                 }
 
         }
+        SP_Mettre_A_Jour_Jeu(NIVEAU_JEU, &etatMenu);
         SP_Nettoyer_Ecran(NOIR) ;
 
-        SP_Gestion_Graphismes(etatMenu);
+        SP_Gestion_Graphismes(&etatMenu);
 
         Mise_A_jour_Fenetre() ;
 
         SDL_Delay(16); // ~60 FPS
     }
 
+    SP_Fermer_Sons();
     SP_Quitter_SDL();
 
     return 0;

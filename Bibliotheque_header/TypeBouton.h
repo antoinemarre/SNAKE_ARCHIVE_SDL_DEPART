@@ -1,6 +1,8 @@
 #ifndef TYPEBOUTON_H_INCLUDED
 #define TYPEBOUTON_H_INCLUDED
 
+#include <SDL3/SDL.h>
+
 // Structure pour le bouton
 
 typedef struct {

@@ -1,6 +1,8 @@
 #ifndef BOITESAISIETEXTE_H_INCLUDED
 #define BOITESAISIETEXTE_H_INCLUDED
 
+#include "TypeBoiteSaisie.h"
+
 //void Dessiner_Boite_Saisie(Boite_Saisie *, SDL_Renderer *, TTF_Font *) ;
 void Dessiner_Boite_Saisie(type_BoiteSaisie) ;
 void Evenement_Boite_Saisie(type_BoiteSaisie *, SDL_Event);

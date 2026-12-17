@@ -1,6 +1,8 @@
 #ifndef TYPEBOITESAISIE_H_INCLUDED
 #define TYPEBOITESAISIE_H_INCLUDED
 
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 typedef struct
 {

@@ -15,13 +15,13 @@
 
 #include "GestionMenuParametrage.h"
 #include "GestionJeu.h"
+#include "GestionSkin.h"
 #include "GestionGraphismes.h"
 
 
 //////////////////////////////////////////////////////////////////////////////////
 // Gestion des DESSINS DU MENU ACCUEIL
 //////////////////////////////////////////////////////////////////////////////////
-
 void SP_Dessiner_Menu_Accueil() {
 
 
@@ -29,30 +29,37 @@ void SP_Dessiner_Menu_Accueil() {
 
     SP_Dessiner_Texture(TEXTURE_FOND_ACCEUIL,0,0,FENETRE_LARGEUR,FENETRE_HAUTEUR);
 
-    // Dessin des boutons
-
-    SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[0]) ;
-    SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[1]) ;
-    SP_Dessiner_Bouton(ListeBouton_Menu_Accueil[2]) ;
-
-    // Dessin des zones de texte
-
-    SP_Dessiner_Zone_Texte(texteAccueil,"Bienvenue dans le SNAKE",BLANC) ;
-
+    for (int i = 0; i < 4; i++) {
+        SDL_RenderTexture(renderer, ListeBouton_Menu_Accueil[i].textTexture,NULL, &ListeBouton_Menu_Accueil[i].textRect);
+    }
 
 }
 
+void SP_Dessiner_Menu_Jeu() {
+    SP_Dessiner_Bouton_Retour_Menu();
+}
 //////////////////////////////////////////////////////////////////////////////////
 // Gestion des graphismes selon l'tat du menu
 //////////////////////////////////////////////////////////////////////////////////
 
-void SP_Gestion_Graphismes (int etatMenu)
+void SP_Gestion_Graphismes (int* etatMenu)
 {
 
-    if ( etatMenu == MENU_ACCEUIL )
+    if ( *etatMenu == MENU_ACCEUIL )
         SP_Dessiner_Menu_Accueil();
-    else if ( etatMenu == MENU_JEU )
-        affichage_partie();
+    else if ( *etatMenu == MENU_PARAMETRAGE )
+        SP_Dessiner_Menu_Parametrage();
+     else if ( *etatMenu == MENU_JEU ){
+         affichage_arene();
+         dessiner_tete();
+         if (*etatMenu == MENU_JEU) {
+             SP_Dessiner_Bouton_Retour_Menu();
+         }
+     }
+     else if ( *etatMenu == MENU_SKIN )
+        SP_Dessiner_Menu_Skin();
+     else if ( *etatMenu == MENU_GAME_OVER )
+        SP_Dessiner_Ecran_Game_Over();
 
 
 }
