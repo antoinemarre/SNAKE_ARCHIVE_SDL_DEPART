@@ -9,20 +9,26 @@
 #include "GestionFrank.h"
 #include "GestionSons.h"
 
-static SDL_Texture* textureFrank;
-static int frankVisible = 0;
+typedef struct {
+    float x;
+    float y;
+    int directionX;
+    int directionY;
+    float vitesse;
+    float taille;
+    Uint64 derniereMiseAJour;
+    Uint64 debut;
+    int visible;
+} Frank;
 
-static float frankX;
-static float frankY;
-static int directionFrankX = 1;
-static int directionFrankY = 1;
-static Uint64 debutFrank = 0;
-static Uint64 derniereMiseAJourFrank = 0;
-static Uint64 prochaineApparitionFrank = 0;
-static int avertissementFrankActif = 0;
-static Uint64 debutAvertissementFrank = 0;
+static SDL_Texture* textureFrank;
+static Frank frank;
+static float prochaineTailleFrank;
+static Uint64 prochaineApparitionFrank;
+static int avertissementFrankActif;
+static Uint64 debutAvertissementFrank;
 static TTF_Font* policeAvertissementFrank;
-static int chargementPoliceTente = 0;
+static int chargementPoliceTente;
 
 static void SP_Dessiner_Texte_Avertissement(const char* texte, int y,
                                             SDL_Color couleur) {
@@ -38,6 +44,7 @@ static void SP_Dessiner_Texte_Avertissement(const char* texte, int y,
     if (policeAvertissementFrank == NULL) {
         return;
     }
+
     SDL_Surface* surface = TTF_RenderText_Blended(
         policeAvertissementFrank, texte, 0, couleur);
     if (surface == NULL) {
@@ -45,6 +52,7 @@ static void SP_Dessiner_Texte_Avertissement(const char* texte, int y,
                SDL_GetError());
         return;
     }
+
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
     if (texture != NULL) {
         SDL_FRect destination = {
@@ -62,43 +70,97 @@ static void SP_Dessiner_Texte_Avertissement(const char* texte, int y,
     SDL_DestroySurface(surface);
 }
 
-static int SP_Frank_Touche_Tete(float x, float y, int serpentX, int serpentY) {
-    return serpentX < x + TAILLE_FRANK &&
+static int SP_Frank_Touche_Tete(float x, float y, float taille,
+                                int serpentX, int serpentY) {
+    return serpentX < x + taille &&
            serpentX + TAILLE_CELLULE > x &&
-           serpentY < y + TAILLE_FRANK &&
+           serpentY < y + taille &&
            serpentY + TAILLE_CELLULE > y;
 }
 
 static Uint64 SP_Delai_Aleatoire_Frank(void) {
     return DELAI_FRANK_MIN_MS +
-           rand() % (DELAI_FRANK_MAX_MS - DELAI_FRANK_MIN_MS + 1);
+           (Uint64)(rand() % (DELAI_FRANK_MAX_MS - DELAI_FRANK_MIN_MS + 1));
+}
+
+static float SP_Taille_Maximale_Frank(void) {
+    float largeur = (float)(STADE_LARGEUR - 2 * TAILLE_CELLULE);
+    float hauteur = (float)(STADE_HAUTEUR - 2 * TAILLE_CELLULE);
+    return largeur < hauteur ? largeur : hauteur;
 }
 
 static int SP_Placer_Frank(int serpentX, int serpentY) {
-    float minimumX = (float)((FENETRE_LARGEUR - STADE_LARGEUR) / 2 + TAILLE_CELLULE);
-    float minimumY = (float)((FENETRE_HAUTEUR - STADE_HAUTEUR) / 2 + TAILLE_CELLULE);
+    float minimumX = (float)((FENETRE_LARGEUR - STADE_LARGEUR) / 2 +
+                             TAILLE_CELLULE);
+    float minimumY = (float)((FENETRE_HAUTEUR - STADE_HAUTEUR) / 2 +
+                             TAILLE_CELLULE);
     float maximumX = (float)((FENETRE_LARGEUR + STADE_LARGEUR) / 2 -
-                             TAILLE_CELLULE - TAILLE_FRANK);
+                             TAILLE_CELLULE) - frank.taille;
     float maximumY = (float)((FENETRE_HAUTEUR + STADE_HAUTEUR) / 2 -
-                             TAILLE_CELLULE - TAILLE_FRANK);
+                             TAILLE_CELLULE) - frank.taille;
     if (maximumX < minimumX) {
         maximumX = minimumX;
     }
     if (maximumY < minimumY) {
         maximumY = minimumY;
     }
+
     int largeurDisponible = (int)(maximumX - minimumX) + 1;
     int hauteurDisponible = (int)(maximumY - minimumY) + 1;
     for (int tentative = 0; tentative < 100; tentative++) {
-        frankX = minimumX + rand() % largeurDisponible;
-        frankY = minimumY + rand() % hauteurDisponible;
-        if (!SP_Frank_Touche_Tete(frankX, frankY, serpentX, serpentY)) {
-            directionFrankX = (rand() % 2) ? 1 : -1;
-            directionFrankY = (rand() % 2) ? 1 : -1;
+        frank.x = minimumX + (float)(rand() % largeurDisponible);
+        frank.y = minimumY + (float)(rand() % hauteurDisponible);
+        if (!SP_Frank_Touche_Tete(
+                frank.x, frank.y, frank.taille, serpentX, serpentY)) {
+            frank.directionX = (rand() % 2) ? 1 : -1;
+            frank.directionY = (rand() % 2) ? 1 : -1;
+            frank.visible = 1;
+            frank.debut = SDL_GetTicks();
+            frank.derniereMiseAJour = frank.debut;
             return 1;
         }
     }
     return 0;
+}
+
+static void SP_Mettre_A_Jour_Frank(Uint64 maintenant) {
+    float deltaTemps =
+        (float)(maintenant - frank.derniereMiseAJour) / 1000.0f;
+    if (deltaTemps > 0.1f) {
+        deltaTemps = 0.1f;
+    }
+    frank.derniereMiseAJour = maintenant;
+
+    float minimumX = (float)((FENETRE_LARGEUR - STADE_LARGEUR) / 2 +
+                             TAILLE_CELLULE);
+    float minimumY = (float)((FENETRE_HAUTEUR - STADE_HAUTEUR) / 2 +
+                             TAILLE_CELLULE);
+    float maximumX = (float)((FENETRE_LARGEUR + STADE_LARGEUR) / 2 -
+                             TAILLE_CELLULE) - frank.taille;
+    float maximumY = (float)((FENETRE_HAUTEUR + STADE_HAUTEUR) / 2 -
+                             TAILLE_CELLULE) - frank.taille;
+
+    frank.x += frank.directionX * frank.vitesse * deltaTemps;
+    while (frank.x < minimumX || frank.x > maximumX) {
+        if (frank.x < minimumX) {
+            frank.x = minimumX + (minimumX - frank.x);
+            frank.directionX = 1;
+        } else if (frank.x > maximumX) {
+            frank.x = maximumX - (frank.x - maximumX);
+            frank.directionX = -1;
+        }
+    }
+
+    frank.y += frank.directionY * frank.vitesse * deltaTemps;
+    while (frank.y < minimumY || frank.y > maximumY) {
+        if (frank.y < minimumY) {
+            frank.y = minimumY + (minimumY - frank.y);
+            frank.directionY = 1;
+        } else if (frank.y > maximumY) {
+            frank.y = maximumY - (frank.y - maximumY);
+            frank.directionY = -1;
+        }
+    }
 }
 
 void SP_Initialiser_Frank(void) {
@@ -106,106 +168,83 @@ void SP_Initialiser_Frank(void) {
         textureFrank = SP_Creation_Texture_Depuis_Image(
             "frank.png", TAILLE_FRANK, TAILLE_FRANK);
     }
-    SP_Arreter_Frank();
+    frank.visible = 0;
+    frank.taille = (float)TAILLE_FRANK;
+    frank.vitesse = VITESSE_FRANK;
+    prochaineTailleFrank = (float)TAILLE_FRANK;
+    prochaineApparitionFrank = 0;
+    avertissementFrankActif = 0;
+    SP_Arreter_Musique_Frank();
 }
 
 void SP_Arreter_Frank(void) {
-    frankVisible = 0;
+    frank.visible = 0;
     avertissementFrankActif = 0;
     prochaineApparitionFrank = 0;
     SP_Arreter_Musique_Frank();
 }
 
-int SP_Gerer_Frank(int pommesMangees, int serpentX, int serpentY) {
+int SP_Gerer_Frank(int serpentX, int serpentY) {
     Uint64 maintenant = SDL_GetTicks();
-    if (!EASTER_EGG_ACTIF) {
+    if (!FRANK_ACTIF) {
         SP_Arreter_Frank();
-        return 0;
+        return FRANK_AUCUN_EVENEMENT;
     }
-    if (pommesMangees < 5) {
-        return 0;
-    }
-    if (!frankVisible) {
+
+    if (!frank.visible) {
         if (!avertissementFrankActif) {
             if (prochaineApparitionFrank == 0) {
-                prochaineApparitionFrank = maintenant + SP_Delai_Aleatoire_Frank();
+                prochaineApparitionFrank =
+                    maintenant + SP_Delai_Aleatoire_Frank();
             }
             if (maintenant < prochaineApparitionFrank) {
-                return 0;
+                return FRANK_AUCUN_EVENEMENT;
             }
             avertissementFrankActif = 1;
             debutAvertissementFrank = maintenant;
         }
         if (maintenant - debutAvertissementFrank <
             DUREE_AVERTISSEMENT_FRANK_MS) {
-            return 0;
+            return FRANK_AUCUN_EVENEMENT;
         }
+
         avertissementFrankActif = 0;
-        if (!SP_Placer_Frank(serpentX, serpentY)) {
-            prochaineApparitionFrank = maintenant + SP_Delai_Aleatoire_Frank();
-            return 0;
+        float tailleMaximale = SP_Taille_Maximale_Frank();
+        float tailleNouvelle = prochaineTailleFrank *
+                               FACTEUR_CROISSANCE_FRANK;
+        if (tailleNouvelle > tailleMaximale) {
+            tailleNouvelle = tailleMaximale;
         }
-        frankVisible = 1;
-        debutFrank = maintenant;
-        derniereMiseAJourFrank = maintenant;
+        frank.taille = tailleNouvelle;
+        frank.vitesse = VITESSE_FRANK;
+        if (!SP_Placer_Frank(serpentX, serpentY)) {
+            frank.taille = prochaineTailleFrank;
+            prochaineApparitionFrank =
+                maintenant + SP_Delai_Aleatoire_Frank();
+            return FRANK_AUCUN_EVENEMENT;
+        }
+        prochaineTailleFrank = tailleNouvelle;
         SP_Jouer_Musique_Frank();
     }
-    if (maintenant - debutFrank >= DUREE_FRANK_MS) {
-        frankVisible = 0;
+
+    if (maintenant - frank.debut >= DUREE_FRANK_MS) {
+        frank.visible = 0;
         SP_Arreter_Musique_Frank();
-        prochaineApparitionFrank = maintenant + SP_Delai_Aleatoire_Frank();
-        return 0;
+        prochaineApparitionFrank =
+            maintenant + SP_Delai_Aleatoire_Frank();
+        return FRANK_VAINCU;
     }
 
-    float deltaTemps = (float)(maintenant - derniereMiseAJourFrank) / 1000.0f;
-    if (deltaTemps > 0.1f) {
-        deltaTemps = 0.1f;
-    }
-    derniereMiseAJourFrank = maintenant;
-
-    float minimumX = (float)((FENETRE_LARGEUR - STADE_LARGEUR) / 2 + TAILLE_CELLULE);
-    float minimumY = (float)((FENETRE_HAUTEUR - STADE_HAUTEUR) / 2 + TAILLE_CELLULE);
-    float maximumX = (float)((FENETRE_LARGEUR + STADE_LARGEUR) / 2 -
-                             TAILLE_CELLULE - TAILLE_FRANK);
-    float maximumY = (float)((FENETRE_HAUTEUR + STADE_HAUTEUR) / 2 -
-                             TAILLE_CELLULE - TAILLE_FRANK);
-    if (maximumX <= minimumX) {
-        frankX = minimumX;
-        directionFrankX = 0;
-    } else {
-        frankX += directionFrankX * VITESSE_FRANK * deltaTemps;
-        while (frankX < minimumX || frankX > maximumX) {
-            if (frankX < minimumX) {
-                frankX = minimumX + (minimumX - frankX);
-                directionFrankX = 1;
-            } else if (frankX > maximumX) {
-                frankX = maximumX - (frankX - maximumX);
-                directionFrankX = -1;
-            }
-        }
-    }
-    if (maximumY <= minimumY) {
-        frankY = minimumY;
-        directionFrankY = 0;
-    } else {
-        frankY += directionFrankY * VITESSE_FRANK * deltaTemps;
-        while (frankY < minimumY || frankY > maximumY) {
-            if (frankY < minimumY) {
-                frankY = minimumY + (minimumY - frankY);
-                directionFrankY = 1;
-            } else if (frankY > maximumY) {
-                frankY = maximumY - (frankY - maximumY);
-                directionFrankY = -1;
-            }
-        }
+    SP_Mettre_A_Jour_Frank(maintenant);
+    if (maintenant - frank.debut >= DELAI_PROTECTION_FRANK_MS &&
+        SP_Frank_Touche_Tete(
+            frank.x, frank.y, frank.taille, serpentX, serpentY)) {
+        frank.visible = 0;
+        SP_Arreter_Musique_Frank();
+        return FRANK_COLLISION;
     }
 
-    if (maintenant - debutFrank >= DELAI_PROTECTION_FRANK_MS &&
-        SP_Frank_Touche_Tete(frankX, frankY, serpentX, serpentY)) {
-        SP_Arreter_Frank();
-        return 1;
-    }
-    return 0;
+    return FRANK_AUCUN_EVENEMENT;
 }
 
 void SP_Dessiner_Frank(void) {
@@ -218,13 +257,14 @@ void SP_Dessiner_Frank(void) {
         char texteCompte[2] = {(char)('0' + compte), '\0'};
         int positionY = FENETRE_HAUTEUR / 2 - 45;
         SP_Dessiner_Texte_Avertissement(
-            "ATTENTION FRANK ARRIVE, NE LE TOUCHE PAS !",
+            "ATTENTION FRANCK ARRIVE, NE LE TOUCHE PAS !",
             positionY, (SDL_Color){255, 230, 150, 255});
         SP_Dessiner_Texte_Avertissement(
             texteCompte, positionY + 30, (SDL_Color){255, 255, 255, 255});
     }
-    if (frankVisible && textureFrank != NULL) {
-        SP_Dessiner_Texture(textureFrank, (int)frankX, (int)frankY,
-                            TAILLE_FRANK, TAILLE_FRANK);
+
+    if (frank.visible && textureFrank != NULL) {
+        SP_Dessiner_Texture(textureFrank, (int)frank.x, (int)frank.y,
+                            (int)frank.taille, (int)frank.taille);
     }
 }

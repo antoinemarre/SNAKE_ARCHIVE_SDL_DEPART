@@ -2,6 +2,7 @@
 #include <SDL3_ttf/SDL_ttf.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #include "ConfigurationJeu.h"
@@ -19,6 +20,7 @@
 
 #define LONGUEUR_MAX_SERPENT ((STADE_LARGEUR / TAILLE_PAS) * (STADE_HAUTEUR / TAILLE_PAS))
 #define NOMBRE_CASES_JOUABLES ((NOMBRE_CELLULE_LARGEUR - 2) * (NOMBRE_CELLULE_HAUTEUR - 2))
+#define CHANCE_APPARITION_GEMME 10
 
 static type_Bouton boutonRetour;
 static int boutonRetourInitialise;
@@ -36,7 +38,6 @@ static Uint64 temps_precedent;
 static int scoreActuel;
 static int meilleurScore;
 static int scoreInitialise;
-static int pommesMangees;
 static int pommeX;
 static int pommeY;
 static int pommeVisible;
@@ -44,8 +45,20 @@ static SDL_Texture* texturePomme;
 static SDL_Texture* textureGemme;
 static SDL_Texture* textureGameOver;
 static TTF_Font* policeScore;
+static TTF_Font* policeAnimationScore;
 static type_Bouton boutonRejouer;
 static int boutonRejouerInitialise;
+
+typedef struct {
+    int points;
+    int x;
+    int y;
+    Uint64 debut;
+    int active;
+} AnimationPoints;
+
+static AnimationPoints animationsPoints[NOMBRE_ANIMATIONS_POINTS];
+static int prochaineAnimationPoints;
 
 static void SP_Gestion_Bouton_Retour(SDL_Event evenement, int* etatMenu);
 
@@ -128,6 +141,70 @@ static void SP_Dessiner_Texte_Score(const char* texte, float x, float y) {
     SDL_DestroySurface(surface);
 }
 
+static void SP_Ajouter_Animation_Points(int points, int x, int y) {
+    AnimationPoints* animation = &animationsPoints[prochaineAnimationPoints];
+    animation->points = points;
+    animation->x = x;
+    animation->y = y;
+    animation->debut = SDL_GetTicks();
+    animation->active = 1;
+    prochaineAnimationPoints =
+        (prochaineAnimationPoints + 1) % NOMBRE_ANIMATIONS_POINTS;
+}
+
+static void SP_Dessiner_Animations_Points(void) {
+    if (policeAnimationScore == NULL) {
+        policeAnimationScore = TTF_OpenFont("polices/arial_bold.ttf", 42);
+        if (policeAnimationScore == NULL) {
+            printf("Police de l'animation du score indisponible : %s\n",
+                   SDL_GetError());
+            return;
+        }
+    }
+
+    Uint64 maintenant = SDL_GetTicks();
+    for (int i = 0; i < NOMBRE_ANIMATIONS_POINTS; i++) {
+        AnimationPoints* animation = &animationsPoints[i];
+        if (!animation->active) {
+            continue;
+        }
+        Uint64 tempsEcoule = maintenant - animation->debut;
+        if (tempsEcoule >= DUREE_ANIMATION_POINTS_MS) {
+            animation->active = 0;
+            continue;
+        }
+
+        char texte[32];
+        snprintf(texte, sizeof(texte), "+%d", animation->points);
+        float progression =
+            (float)tempsEcoule / (float)DUREE_ANIMATION_POINTS_MS;
+        Uint8 alpha = (Uint8)(255.0f * (1.0f - progression));
+        SDL_Surface* surface = TTF_RenderText_Blended(
+            policeAnimationScore, texte, 0,
+            (SDL_Color){255, 230, 100, alpha});
+        if (surface == NULL) {
+            printf("Animation des points indisponible : %s\n", SDL_GetError());
+            continue;
+        }
+
+        SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+        if (texture != NULL) {
+            SDL_FRect destination = {
+                (float)animation->x - (float)surface->w / 2.0f,
+                (float)animation->y - progression * 55.0f,
+                (float)surface->w,
+                (float)surface->h
+            };
+            SDL_RenderTexture(renderer, texture, NULL, &destination);
+            SDL_DestroyTexture(texture);
+        } else {
+            printf("Texture de l'animation des points indisponible : %s\n",
+                   SDL_GetError());
+        }
+        SDL_DestroySurface(surface);
+    }
+}
+
 void SP_Definir_Texture_Objet(int objet, SDL_Texture* texture) {
     SDL_Texture** textureActuelle = (objet == 0) ? &texturePomme : &textureGemme;
     if (*textureActuelle != texture) {
@@ -171,6 +248,15 @@ static void SP_Placer_Pomme(void) {
     pommeVisible = 1;
 }
 
+static void SP_Placer_Objet(void) {
+    SP_Reinitialiser_Gemmes();
+    pommeVisible = 0;
+    if (rand() % CHANCE_APPARITION_GEMME == 0 && SP_Placer_Gemme()) {
+        return;
+    }
+    SP_Placer_Pomme();
+}
+
 static void SP_Initialiser_Score(void) {
     if (scoreInitialise) {
         return;
@@ -199,7 +285,6 @@ void SP_Demarrer_Nouvelle_Partie(void) {
     SP_Initialiser_Frank();
     SP_Reinitialiser_Gemmes();
     scoreActuel = 0;
-    pommesMangees = 0;
     taille_corps = 2;
     int origineX = (FENETRE_LARGEUR - STADE_LARGEUR) / 2;
     int origineY = (FENETRE_HAUTEUR - STADE_HAUTEUR) / 2;
@@ -210,12 +295,15 @@ void SP_Demarrer_Nouvelle_Partie(void) {
     distanceDepuisVirage = 0;
     jeuDemarre = 0;
     temps_precedent = 0;
+    memset(animationsPoints, 0, sizeof(animationsPoints));
+    prochaineAnimationPoints = 0;
     SP_Initialiser_Corps();
-    SP_Placer_Pomme();
+    SP_Placer_Objet();
 }
 
-static void SP_Compter_Score(int points) {
+static void SP_Compter_Score(int points, int x, int y) {
     scoreActuel += points;
+    SP_Ajouter_Animation_Points(points, x, y);
     if (scoreActuel > meilleurScore) {
         meilleurScore = scoreActuel;
         FILE* fichier = fopen("meilleur_score.txt", "w");
@@ -233,13 +321,15 @@ static void SP_Verifier_Collision_Pomme(void) {
         return;
     }
 
+    int pommeMangeeX = pommeX;
+    int pommeMangeeY = pommeY;
+    int points = 100;
+    pommeVisible = 0;
     SP_Jouer_Son_Pomme();
-    SP_Compter_Score(100);
+    SP_Compter_Score(points, pommeMangeeX, pommeMangeeY);
     taille_corps++;
     croissanceEnAttente += TAILLE_CELLULE / TAILLE_PAS;
-    pommesMangees++;
-    SP_Placer_Pomme();
-    SP_Notifier_Pomme_Mangee(pommesMangees, pommeX, pommeY);
+    SP_Placer_Objet();
 }
 
 static void SP_Demarrer_Game_Over(int* etatMenu) {
@@ -251,6 +341,17 @@ static void SP_Demarrer_Game_Over(int* etatMenu) {
         "ecran_game_over_1.png", FENETRE_LARGEUR, FENETRE_HAUTEUR);
     SP_Jouer_Son_Mort();
     *etatMenu = MENU_GAME_OVER;
+}
+
+static int SP_Traiter_Evenement_Frank(int evenement, int* etatMenu) {
+    if (evenement == FRANK_COLLISION) {
+        SP_Demarrer_Game_Over(etatMenu);
+        return 1;
+    }
+    if (evenement == FRANK_VAINCU) {
+        SP_Compter_Score(1000, serpentX, serpentY);
+    }
+    return 0;
 }
 
 static int SP_Serpent_Touche_Bord(void) {
@@ -324,7 +425,8 @@ void gestion_jeu(SDL_Event event, int* etatMenu) {
         jeuDemarre = 1;
         temps_precedent = SDL_GetTicks();
         SP_Initialiser_Corps();
-        if (SP_Position_Serpent_Couvre(pommeX, pommeY, TAILLE_CELLULE)) {
+        if (pommeVisible &&
+            SP_Position_Serpent_Couvre(pommeX, pommeY, TAILLE_CELLULE)) {
             SP_Placer_Pomme();
         }
     } else if (!SP_Direction_Opposee(nouvelleDirection, direction_actuelle)) {
@@ -372,26 +474,33 @@ static void SP_Executer_Pas(int* etatMenu) {
     SP_Verifier_Collision_Pomme();
     int pointsGemme = SP_Gerer_Gemme();
     if (pointsGemme > 0) {
-        SP_Compter_Score(pointsGemme);
+        SP_Compter_Score(pointsGemme, serpentX, serpentY);
+        SP_Placer_Objet();
     }
-    if (SP_Gerer_Frank(pommesMangees, serpentX, serpentY)) {
-        SP_Demarrer_Game_Over(etatMenu);
+    int evenementFrank = SP_Gerer_Frank(serpentX, serpentY);
+    if (SP_Traiter_Evenement_Frank(evenementFrank, etatMenu)) {
+        return;
     }
 }
 
 void SP_Mettre_A_Jour_Jeu(int difficulte, int* etatMenu) {
-    if (*etatMenu != MENU_JEU || !jeuDemarre) {
+    if (*etatMenu != MENU_JEU) {
         return;
     }
 
-    if (SP_Gerer_Frank(pommesMangees, serpentX, serpentY)) {
-        SP_Demarrer_Game_Over(etatMenu);
+    if (!jeuDemarre) {
+        return;
+    }
+
+    int evenementFrank = SP_Gerer_Frank(serpentX, serpentY);
+    if (SP_Traiter_Evenement_Frank(evenementFrank, etatMenu)) {
         return;
     }
 
     Uint64 tempsActuel = SDL_GetTicks();
     Uint64 intervalle = SP_Intervalle_Deplacement(difficulte);
-    while (tempsActuel - temps_precedent >= intervalle && *etatMenu == MENU_JEU) {
+    while (tempsActuel - temps_precedent >= intervalle &&
+           *etatMenu == MENU_JEU) {
         temps_precedent += intervalle;
         SP_Executer_Pas(etatMenu);
     }
@@ -423,6 +532,7 @@ void dessiner_tete(void) {
                             serpentY - decalageTete, TAILLE_TETE, TAILLE_TETE);
     }
     SP_Dessiner_Frank();
+    SP_Dessiner_Animations_Points();
 }
 
 static SDL_FRect SP_Rectangle_Bouton_Retour(void) {
@@ -482,6 +592,7 @@ void SP_Dessiner_Ecran_Game_Over(void) {
 }
 
 void SP_Gestion_Evenements_Game_Over(SDL_Event evenement, int* etatMenu) {
+    int etaitGameOver = *etatMenu == MENU_GAME_OVER;
     if (evenement.type == SDL_EVENT_KEY_DOWN) {
         if (evenement.key.key == SDLK_ESCAPE) {
             *etatMenu = MENU_ACCEUIL;
@@ -499,5 +610,8 @@ void SP_Gestion_Evenements_Game_Over(SDL_Event evenement, int* etatMenu) {
         SP_Reinitialiser_Corps_Skin();
         SP_Demarrer_Nouvelle_Partie();
         *etatMenu = MENU_JEU;
+    }
+    if (etaitGameOver && *etatMenu != MENU_GAME_OVER) {
+        SP_Arreter_Son_Mort();
     }
 }

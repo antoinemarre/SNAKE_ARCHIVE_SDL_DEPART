@@ -10,11 +10,11 @@ static MIX_Audio* sonPomme;
 static MIX_Audio* sonGemme;
 static MIX_Audio* sonMort;
 static MIX_Audio* sonFrank;
+static MIX_Track* pisteMort;
 static MIX_Track* pisteFrank;
 static int musiqueFrankJoue = 0;
+static int sonMortJoue = 0;
 static int initialisationSonsTentee = 0;
-static int numeroSonPommeCharge = 0;
-static int numeroSonGemmeCharge = 0;
 static int chargementSonMortTente = 0;
 
 void SP_Initialiser_Sons(void) {
@@ -34,32 +34,20 @@ void SP_Initialiser_Sons(void) {
     if (mixerSons == NULL) {
         return;
     }
-    if (numeroSonPommeCharge != NUMERO_SON_POMME || sonPomme == NULL) {
-        char chemin[80];
-        snprintf(chemin, sizeof(chemin), "sons/son_pomme_%d.mp3", NUMERO_SON_POMME);
-        MIX_Audio* nouveauSon = MIX_LoadAudio(mixerSons, chemin, true);
-        if (nouveauSon != NULL) {
-            if (sonPomme != NULL) {
-                MIX_DestroyAudio(sonPomme);
-            }
-            sonPomme = nouveauSon;
-            numeroSonPommeCharge = NUMERO_SON_POMME;
-        } else {
-            printf("Impossible de charger %s : %s\n", chemin, SDL_GetError());
+    if (sonPomme == NULL) {
+        sonPomme = MIX_LoadAudio(
+            mixerSons, "sons/son_pomme_1.mp3", true);
+        if (sonPomme == NULL) {
+            printf("Impossible de charger sons/son_pomme_1.mp3 : %s\n",
+                   SDL_GetError());
         }
     }
-    if (numeroSonGemmeCharge != NUMERO_SON_GEMME || sonGemme == NULL) {
-        char chemin[80];
-        snprintf(chemin, sizeof(chemin), "sons/son_gemme_%d.mp3", NUMERO_SON_GEMME);
-        MIX_Audio* nouveauSon = MIX_LoadAudio(mixerSons, chemin, true);
-        if (nouveauSon != NULL) {
-            if (sonGemme != NULL) {
-                MIX_DestroyAudio(sonGemme);
-            }
-            sonGemme = nouveauSon;
-            numeroSonGemmeCharge = NUMERO_SON_GEMME;
-        } else {
-            printf("Impossible de charger %s : %s\n", chemin, SDL_GetError());
+    if (sonGemme == NULL) {
+        sonGemme = MIX_LoadAudio(
+            mixerSons, "sons/son_gemme_1.mp3", true);
+        if (sonGemme == NULL) {
+            printf("Impossible de charger sons/son_gemme_1.mp3 : %s\n",
+                   SDL_GetError());
         }
     }
     if (!chargementSonMortTente) {
@@ -67,6 +55,13 @@ void SP_Initialiser_Sons(void) {
         sonMort = MIX_LoadAudio(mixerSons, "sons/rickroll.mp3", true);
         if (sonMort == NULL) {
             printf("Impossible de charger sons/rickroll.mp3 : %s\n", SDL_GetError());
+        }
+    }
+    if (pisteMort == NULL) {
+        pisteMort = MIX_CreateTrack(mixerSons);
+        if (pisteMort == NULL) {
+            printf("Impossible de créer la piste audio du Game Over : %s\n",
+                   SDL_GetError());
         }
     }
     if (sonFrank == NULL) {
@@ -98,7 +93,30 @@ void SP_Jouer_Son_Gemme(void) {
 }
 
 void SP_Jouer_Son_Mort(void) {
-    SP_Jouer_Son(sonMort);
+    if (sonMort == NULL || pisteMort == NULL) {
+        return;
+    }
+    SP_Arreter_Son_Mort();
+    if (!MIX_SetTrackAudio(pisteMort, sonMort)) {
+        printf("Impossible de préparer le son du Game Over : %s\n",
+               SDL_GetError());
+        return;
+    }
+    if (!MIX_PlayTrack(pisteMort, 0)) {
+        printf("Impossible de jouer le son du Game Over : %s\n", SDL_GetError());
+    } else {
+        sonMortJoue = 1;
+    }
+}
+
+void SP_Arreter_Son_Mort(void) {
+    if (pisteMort != NULL && sonMortJoue) {
+        if (!MIX_StopTrack(pisteMort, 0)) {
+            printf("Impossible d'arrêter le son du Game Over : %s\n",
+                   SDL_GetError());
+        }
+        sonMortJoue = 0;
+    }
 }
 
 void SP_Arreter_Musique_Frank(void) {
@@ -123,7 +141,7 @@ void SP_Jouer_Musique_Frank(void) {
         printf("Impossible de préparer la lecture en boucle de Frank : %s\n", SDL_GetError());
         return;
     }
-    if (!SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, -1)) {
+    if (!SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, 3)) {
         printf("Impossible de configurer la musique en boucle de Frank : %s\n", SDL_GetError());
         SDL_DestroyProperties(options);
         return;
@@ -140,7 +158,12 @@ void SP_Fermer_Sons(void) {
     if (mixerSons == NULL) {
         return;
     }
+    SP_Arreter_Son_Mort();
     SP_Arreter_Musique_Frank();
+    if (pisteMort != NULL) {
+        MIX_DestroyTrack(pisteMort);
+        pisteMort = NULL;
+    }
     if (pisteFrank != NULL) {
         MIX_DestroyTrack(pisteFrank);
         pisteFrank = NULL;

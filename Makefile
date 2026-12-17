@@ -12,7 +12,7 @@ LDFLAGS = -L../SDL3/lib \
           -L../SDL3_image/lib \
           -L../SDL3_ttf/lib \
           -L../SDL3_mixer/lib
-LIBS = -lSDL3 -lSDL3_image -lSDL3_ttf -lSDL3_mixer
+LIBS = -lSDL3 -lSDL3_image -lSDL3_ttf -lSDL3_mixer -lm
 ROOT_TARGET := SNAKE.exe
 OBJDIR := objet/windows
 else
@@ -23,7 +23,7 @@ SDL3_MIXER_PREFIX ?= $(shell $(PKG_CONFIG) --variable=prefix sdl3-mixer 2>/dev/n
 CFLAGS = -Wall -g -MMD -MP $(shell $(PKG_CONFIG) --cflags $(SDL_PACKAGES) 2>/dev/null) \
          -I$(SDL3_MIXER_PREFIX)/include
 SDL_LIBS = $(shell $(PKG_CONFIG) --libs $(SDL_PACKAGES) 2>/dev/null) \
-           -L$(SDL3_MIXER_PREFIX)/lib -lSDL3_mixer
+           -L$(SDL3_MIXER_PREFIX)/lib -lSDL3_mixer -lm
 ROOT_TARGET := SNAKE
 OBJDIR := objet/macos
 

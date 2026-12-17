@@ -3,7 +3,7 @@
 
 void SP_Initialiser_Gemmes(void);
 void SP_Reinitialiser_Gemmes(void);
-void SP_Notifier_Pomme_Mangee(int pommesMangees, int pommeX, int pommeY);
+int SP_Placer_Gemme(void);
 int SP_Gerer_Gemme(void);
 void SP_Dessiner_Gemme(void);
 
