@@ -9,7 +9,7 @@
 			"problemMatcher": [],
 			"group": "build",
 			"windows": {
-				"command": "make rebuild && .\\SNAKE.exe"
+				"command": ".\\ConstruireEtLancerWindows.bat"
 			}
 		}
 	]

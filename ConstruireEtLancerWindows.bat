@@ -2,16 +2,31 @@
 setlocal
 cd /d "%~dp0"
 
-where make.exe >nul 2>nul
-if %errorlevel% neq 0 (
-    echo La commande make est introuvable.
-    echo Ouvrez le projet avec l'environnement Windows SDL3 configure,
-    echo puis lancez la tache "Lancer le jeu" dans VS Code.
+set "MAKE_CMD="
+
+where mingw32-make.exe >nul 2>nul
+if %errorlevel% equ 0 (
+    set "MAKE_CMD=mingw32-make.exe"
+) else (
+    where make.exe >nul 2>nul
+    if %errorlevel% equ 0 (
+        set "MAKE_CMD=make.exe"
+    )
+)
+
+if not defined MAKE_CMD if exist "%~dp0..\Outils\ucrt64\bin\mingw32-make.exe" (
+    set "MAKE_CMD=%~dp0..\Outils\ucrt64\bin\mingw32-make.exe"
+)
+
+if not defined MAKE_CMD (
+    echo mingw32-make.exe est introuvable.
+    echo Installez l'environnement MinGW/MSYS2 configure pour ce projet,
+    echo puis relancez ce fichier.
     pause
     exit /b 1
 )
 
-make rebuild
+"%MAKE_CMD%" rebuild
 if %errorlevel% neq 0 (
     echo La compilation Windows a echoue.
     pause
