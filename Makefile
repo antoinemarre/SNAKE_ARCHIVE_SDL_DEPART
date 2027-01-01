@@ -2,18 +2,11 @@
 
 ifeq ($(OS),Windows_NT)
 SHELL := cmd.exe
-CC = ../Outils/ucrt64/bin/gcc.exe
-CFLAGS = -Wall -g -MMD -MP \
-         -I../SDL3/include \
-         -I../SDL3_image/include \
-         -I../SDL3_ttf/include \
-         -I../SDL3_mixer/include
-LDFLAGS = -L../SDL3/lib \
-          -L../SDL3_image/lib \
-          -L../SDL3_ttf/lib \
-          -L../SDL3_mixer/lib \
-          -mwindows
-LIBS = -lSDL3main -lSDL3 -lSDL3_image -lSDL3_ttf -lSDL3_mixer -lm
+CC ?= gcc
+PKG_CONFIG ?= pkg-config
+CFLAGS = -Wall -g -MMD -MP $(shell $(PKG_CONFIG) --cflags sdl3 sdl3-image sdl3-ttf sdl3-mixer 2>/dev/null)
+LDFLAGS = -mwindows
+LIBS = $(shell $(PKG_CONFIG) --libs sdl3 sdl3-image sdl3-ttf sdl3-mixer 2>/dev/null) -lm
 ROOT_TARGET := SNAKE.exe
 OBJDIR := objet/windows
 else

@@ -1,0 +1,70 @@
+name: Construire le paquet Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - Menu
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Recuperer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer MSYS2 et les dependances
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: ucrt64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-SDL3
+            mingw-w64-ucrt-x86_64-SDL3_image
+            mingw-w64-ucrt-x86_64-SDL3_ttf
+            mingw-w64-ucrt-x86_64-SDL3_mixer
+            mingw-w64-ucrt-x86_64-zlib
+
+      - name: Compiler SNAKE.exe
+        run: |
+          make clean
+          make rebuild
+
+      - name: Creer le dossier autonome
+        run: |
+          rm -rf Snake_Windows
+          mkdir -p Snake_Windows
+          cp SNAKE.exe Snake_Windows/
+          cp -r images polices sons Snake_Windows/
+          cp meilleur_score.txt gemmes.txt Snake_Windows/ 2>/dev/null || true
+
+          cp /ucrt64/bin/SDL3.dll Snake_Windows/
+          cp /ucrt64/bin/SDL3_image.dll Snake_Windows/
+          cp /ucrt64/bin/SDL3_ttf.dll Snake_Windows/
+          cp /ucrt64/bin/SDL3_mixer.dll Snake_Windows/
+          cp /ucrt64/bin/*.dll Snake_Windows/
+          find Snake_Windows -name '*.dll' -exec chmod 0644 {} +
+
+      - name: Creer l'archive ZIP
+        run: |
+          rm -f Snake_Windows.zip
+          cd Snake_Windows
+          zip -r ../Snake_Windows.zip .
+
+      - name: Publier Snake_Windows.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snake_Windows
+          path: Snake_Windows.zip
+          if-no-files-found: error
