@@ -20,7 +20,8 @@
                 "${workspaceFolder}",
                 "${workspaceFolder}/../SDL3/include",
                 "${workspaceFolder}/../SDL3_image/include",
-                "${workspaceFolder}/../SDL3_ttf/include"
+                "${workspaceFolder}/../SDL3_ttf/include",
+                "${workspaceFolder}/../SDL3_mixer/include"
             ],
             "defines": [],
             "compilerPath": "${workspaceFolder}/../Outils/ucrt64/bin/gcc.exe",

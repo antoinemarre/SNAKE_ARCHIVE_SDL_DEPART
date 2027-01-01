@@ -412,15 +412,9 @@ void gestion_jeu(SDL_Event event, int* etatMenu) {
         return;
     }
 
-    int toucheAppuyee = SP_Gestion_Clavier(event);
-    if (toucheAppuyee == -1) {
-        return;
-    }
-
-    Direction nouvelleDirection = (Direction)toucheAppuyee;
-    if (!jeuDemarre) {
-        direction_actuelle = nouvelleDirection;
-        directionSuivante = nouvelleDirection;
+    if (event.type == SDL_EVENT_KEY_DOWN && !jeuDemarre) {
+        direction_actuelle = RIGHT;
+        directionSuivante = RIGHT;
         distanceDepuisVirage = 0;
         jeuDemarre = 1;
         temps_precedent = SDL_GetTicks();
@@ -429,7 +423,16 @@ void gestion_jeu(SDL_Event event, int* etatMenu) {
             SP_Position_Serpent_Couvre(pommeX, pommeY, TAILLE_CELLULE)) {
             SP_Placer_Pomme();
         }
-    } else if (!SP_Direction_Opposee(nouvelleDirection, direction_actuelle)) {
+        return;
+    }
+
+    int toucheAppuyee = SP_Gestion_Clavier(event);
+    if (toucheAppuyee == -1) {
+        return;
+    }
+
+    Direction nouvelleDirection = (Direction)toucheAppuyee;
+    if (!SP_Direction_Opposee(nouvelleDirection, direction_actuelle)) {
         directionSuivante = nouvelleDirection;
     }
 }

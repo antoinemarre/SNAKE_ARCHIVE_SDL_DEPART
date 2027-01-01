@@ -11,8 +11,9 @@ CFLAGS = -Wall -g -MMD -MP \
 LDFLAGS = -L../SDL3/lib \
           -L../SDL3_image/lib \
           -L../SDL3_ttf/lib \
-          -L../SDL3_mixer/lib
-LIBS = -lSDL3 -lSDL3_image -lSDL3_ttf -lSDL3_mixer -lm
+          -L../SDL3_mixer/lib \
+          -mwindows
+LIBS = -lSDL3main -lSDL3 -lSDL3_image -lSDL3_ttf -lSDL3_mixer -lm
 ROOT_TARGET := SNAKE.exe
 OBJDIR := objet/windows
 else

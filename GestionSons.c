@@ -32,6 +32,8 @@ void SP_Initialiser_Sons(void) {
         }
     }
     if (mixerSons == NULL) {
+
+        
         return;
     }
     if (sonPomme == NULL) {

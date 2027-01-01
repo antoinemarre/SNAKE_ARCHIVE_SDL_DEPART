@@ -7,7 +7,10 @@
 			"command": "make rebuild && ./SNAKE",
 			"isBackground": true,
 			"problemMatcher": [],
-			"group": "build"
+			"group": "build",
+			"windows": {
+				"command": "make rebuild && .\\SNAKE.exe"
+			}
 		}
 	]
 }

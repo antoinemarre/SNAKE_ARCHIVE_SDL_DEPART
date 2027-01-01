@@ -22,6 +22,12 @@
 #include <time.h>
 #include <math.h>
 
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <unistd.h>
+#endif
+
 // Inclusion des biblioth�ques SDL3
 
 #include <SDL3/SDL.h>
@@ -62,6 +68,14 @@
 int main(int argc, char *argv[]) {
 
     int etatMenu    = MENU_ACCEUIL      ;
+
+#ifdef _WIN32
+    char* repertoireExe = SDL_GetBasePath();
+    if (repertoireExe != NULL) {
+        _chdir(repertoireExe);
+        SDL_free(repertoireExe);
+    }
+#endif
 
     //==================================================================================
     // Appel � l'initialisation du jeu
